@@ -269,7 +269,7 @@
      "id": "JHN",
      "name": "Juan",
      "chapters": 21,
-     "bytes": 180425
+     "bytes": 323580
     },
     {
      "id": "ACT",
@@ -410,7 +410,7 @@
      "bytes": 126441
     }
    ],
-   "bytes": 7363740,
+   "bytes": 7506895,
    "enriched": [
     "JHN"
    ]
@@ -684,7 +684,7 @@
      "id": "JHN",
      "name": "Giovanni",
      "chapters": 21,
-     "bytes": 140317
+     "bytes": 248058
     },
     {
      "id": "ACT",
@@ -825,8 +825,10 @@
      "bytes": 100223
     }
    ],
-   "bytes": 6782092,
-   "enriched": []
+   "bytes": 6889833,
+   "enriched": [
+    "JHN"
+   ]
   },
   {
    "id": "jpn-kougo",
@@ -1097,7 +1099,7 @@
      "id": "JHN",
      "name": "ヨハネによる福音書",
      "chapters": 21,
-     "bytes": 181458
+     "bytes": 326669
     },
     {
      "id": "ACT",
@@ -1238,8 +1240,10 @@
      "bytes": 136537
     }
    ],
-   "bytes": 8136568,
-   "enriched": []
+   "bytes": 8281779,
+   "enriched": [
+    "JHN"
+   ]
   },
   {
    "id": "eng-web",
