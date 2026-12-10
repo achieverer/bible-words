@@ -269,7 +269,7 @@
      "id": "JHN",
      "name": "Juan",
      "chapters": 21,
-     "bytes": 170368
+     "bytes": 180425
     },
     {
      "id": "ACT",
@@ -410,7 +410,10 @@
      "bytes": 126441
     }
    ],
-   "bytes": 7353683
+   "bytes": 7363740,
+   "enriched": [
+    "JHN"
+   ]
   },
   {
    "id": "ita-riv",
@@ -822,7 +825,8 @@
      "bytes": 100223
     }
    ],
-   "bytes": 6782092
+   "bytes": 6782092,
+   "enriched": []
   },
   {
    "id": "jpn-kougo",
@@ -841,103 +845,103 @@
      "id": "GEN",
      "name": "創世記",
      "chapters": 50,
-     "bytes": 302909
+     "bytes": 302682
     },
     {
      "id": "EXO",
      "name": "出エジプト記",
      "chapters": 40,
-     "bytes": 257955
+     "bytes": 257685
     },
     {
      "id": "LEV",
      "name": "レビ記",
      "chapters": 27,
-     "bytes": 166819
+     "bytes": 166763
     },
     {
      "id": "NUM",
      "name": "民数記",
      "chapters": 36,
-     "bytes": 226494
+     "bytes": 226007
     },
     {
      "id": "DEU",
      "name": "申命記",
      "chapters": 34,
-     "bytes": 236743
+     "bytes": 236608
     },
     {
      "id": "JOS",
      "name": "ヨシュア記",
      "chapters": 24,
-     "bytes": 156762
+     "bytes": 156289
     },
     {
      "id": "JDG",
      "name": "士師記",
      "chapters": 21,
-     "bytes": 178849
+     "bytes": 178551
     },
     {
      "id": "RUT",
      "name": "ルツ記",
      "chapters": 4,
-     "bytes": 39125
+     "bytes": 39062
     },
     {
      "id": "1SA",
      "name": "サムエル記上",
      "chapters": 31,
-     "bytes": 226683
+     "bytes": 226383
     },
     {
      "id": "2SA",
      "name": "サムエル記下",
      "chapters": 24,
-     "bytes": 199575
+     "bytes": 199333
     },
     {
      "id": "1KI",
      "name": "列王紀上",
      "chapters": 22,
-     "bytes": 212319
+     "bytes": 212243
     },
     {
      "id": "2KI",
      "name": "列王紀下",
      "chapters": 25,
-     "bytes": 202853
+     "bytes": 202579
     },
     {
      "id": "1CH",
      "name": "歴代志上",
      "chapters": 29,
-     "bytes": 179040
+     "bytes": 178872
     },
     {
      "id": "2CH",
      "name": "歴代志下",
      "chapters": 36,
-     "bytes": 229617
+     "bytes": 229206
     },
     {
      "id": "EZR",
      "name": "エズラ記",
      "chapters": 10,
-     "bytes": 83474
+     "bytes": 83072
     },
     {
      "id": "NEH",
      "name": "ネヘミヤ書",
      "chapters": 13,
-     "bytes": 119910
+     "bytes": 119484
     },
     {
      "id": "EST",
      "name": "エステル記",
      "chapters": 10,
-     "bytes": 70054
+     "bytes": 69980
     },
     {
      "id": "JOB",
@@ -949,7 +953,7 @@
      "id": "PSA",
      "name": "詩篇",
      "chapters": 150,
-     "bytes": 396891
+     "bytes": 396739
     },
     {
      "id": "PRO",
@@ -967,19 +971,19 @@
      "id": "SNG",
      "name": "雅歌",
      "chapters": 8,
-     "bytes": 47865
+     "bytes": 47868
     },
     {
      "id": "ISA",
      "name": "イザヤ書",
      "chapters": 66,
-     "bytes": 369576
+     "bytes": 369288
     },
     {
      "id": "JER",
      "name": "エレミヤ書",
      "chapters": 52,
-     "bytes": 352822
+     "bytes": 352466
     },
     {
      "id": "LAM",
@@ -991,19 +995,19 @@
      "id": "EZK",
      "name": "エゼキエル書",
      "chapters": 48,
-     "bytes": 300878
+     "bytes": 300787
     },
     {
      "id": "DAN",
      "name": "ダニエル書",
      "chapters": 12,
-     "bytes": 132263
+     "bytes": 132204
     },
     {
      "id": "HOS",
      "name": "ホセア書",
      "chapters": 14,
-     "bytes": 79612
+     "bytes": 79574
     },
     {
      "id": "JOL",
@@ -1015,13 +1019,13 @@
      "id": "AMO",
      "name": "アモス書",
      "chapters": 9,
-     "bytes": 65263
+     "bytes": 65272
     },
     {
      "id": "OBA",
      "name": "オバデヤ書",
      "chapters": 1,
-     "bytes": 15090
+     "bytes": 15068
     },
     {
      "id": "JON",
@@ -1033,7 +1037,7 @@
      "id": "MIC",
      "name": "ミカ書",
      "chapters": 7,
-     "bytes": 55487
+     "bytes": 55442
     },
     {
      "id": "NAM",
@@ -1051,7 +1055,7 @@
      "id": "ZEP",
      "name": "ゼパニヤ書",
      "chapters": 3,
-     "bytes": 32656
+     "bytes": 32638
     },
     {
      "id": "HAG",
@@ -1063,61 +1067,61 @@
      "id": "ZEC",
      "name": "ゼカリヤ書",
      "chapters": 14,
-     "bytes": 82471
+     "bytes": 82445
     },
     {
      "id": "MAL",
      "name": "マラキ書",
      "chapters": 4,
-     "bytes": 32019
+     "bytes": 31969
     },
     {
      "id": "MAT",
      "name": "マタイによる福音書",
      "chapters": 28,
-     "bytes": 254061
+     "bytes": 253926
     },
     {
      "id": "MRK",
      "name": "マルコによる福音書",
      "chapters": 16,
-     "bytes": 181506
+     "bytes": 181419
     },
     {
      "id": "LUK",
      "name": "ルカによる福音書",
      "chapters": 24,
-     "bytes": 287504
+     "bytes": 287341
     },
     {
      "id": "JHN",
      "name": "ヨハネによる福音書",
      "chapters": 21,
-     "bytes": 181588
+     "bytes": 181458
     },
     {
      "id": "ACT",
      "name": "使徒行伝",
      "chapters": 28,
-     "bytes": 284683
+     "bytes": 284393
     },
     {
      "id": "ROM",
      "name": "ローマ人への手紙",
      "chapters": 16,
-     "bytes": 122087
+     "bytes": 122061
     },
     {
      "id": "1CO",
      "name": "コリント人への第一の手紙",
      "chapters": 16,
-     "bytes": 121216
+     "bytes": 121247
     },
     {
      "id": "2CO",
      "name": "コリント人への第二の手紙",
      "chapters": 13,
-     "bytes": 91741
+     "bytes": 91791
     },
     {
      "id": "GAL",
@@ -1129,91 +1133,91 @@
      "id": "EPH",
      "name": "エペソ人への手紙",
      "chapters": 6,
-     "bytes": 57642
+     "bytes": 57690
     },
     {
      "id": "PHP",
      "name": "ピリピ人への手紙",
      "chapters": 4,
-     "bytes": 44547
+     "bytes": 44588
     },
     {
      "id": "COL",
      "name": "コロサイ人への手紙",
      "chapters": 4,
-     "bytes": 42241
+     "bytes": 42242
     },
     {
      "id": "1TH",
      "name": "テサロニケ人への第一の手紙",
      "chapters": 5,
-     "bytes": 37150
+     "bytes": 37242
     },
     {
      "id": "2TH",
      "name": "テサロニケ人への第二の手紙",
      "chapters": 3,
-     "bytes": 24043
+     "bytes": 24081
     },
     {
      "id": "1TI",
      "name": "テモテヘの第一の手紙",
      "chapters": 6,
-     "bytes": 51458
+     "bytes": 51557
     },
     {
      "id": "2TI",
      "name": "テモテヘの第二の手紙",
      "chapters": 4,
-     "bytes": 40153
+     "bytes": 40194
     },
     {
      "id": "TIT",
      "name": "テトスヘの手紙",
      "chapters": 3,
-     "bytes": 26887
+     "bytes": 26930
     },
     {
      "id": "PHM",
      "name": "ピレモンヘの手紙",
      "chapters": 1,
-     "bytes": 12790
+     "bytes": 12832
     },
     {
      "id": "HEB",
      "name": "ヘブル人への手紙",
      "chapters": 13,
-     "bytes": 107500
+     "bytes": 107464
     },
     {
      "id": "JAS",
      "name": "ヤコブの手紙",
      "chapters": 5,
-     "bytes": 52594
+     "bytes": 52564
     },
     {
      "id": "1PE",
      "name": "ペテロの第一の手紙",
      "chapters": 5,
-     "bytes": 52822
+     "bytes": 52818
     },
     {
      "id": "2PE",
      "name": "ペテロの第二の手紙",
      "chapters": 3,
-     "bytes": 36541
+     "bytes": 36540
     },
     {
      "id": "1JN",
      "name": "ヨハネの第一の手紙",
      "chapters": 5,
-     "bytes": 32281
+     "bytes": 32288
     },
     {
      "id": "2JN",
      "name": "ヨハネの第二の手紙",
      "chapters": 1,
-     "bytes": 9594
+     "bytes": 9597
     },
     {
      "id": "3JN",
@@ -1225,16 +1229,17 @@
      "id": "JUD",
      "name": "ユダの手紙",
      "chapters": 1,
-     "bytes": 20545
+     "bytes": 20488
     },
     {
      "id": "REV",
      "name": "ヨハネの黙示録",
      "chapters": 22,
-     "bytes": 136600
+     "bytes": 136537
     }
    ],
-   "bytes": 8142569
+   "bytes": 8136568,
+   "enriched": []
   },
   {
    "id": "eng-web",
@@ -1645,7 +1650,8 @@
      "bytes": 20075
     }
    ],
-   "bytes": 1404633
+   "bytes": 1404633,
+   "enriched": []
   }
  ],
  "defaults": {

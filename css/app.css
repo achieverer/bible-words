@@ -157,3 +157,9 @@ body.nofuri .reader rt { display: none; }
 .seg { display: flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
 .seg button { min-height: 38px; padding: 0 12px; font-size: 14px; font-weight: 600; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--paper); }
+
+/* in-context meaning (enriched books) */
+.inctx { margin-top: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--accent-soft); background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+.inctx .vtext { margin: 0; font-weight: 600; }
+.inctx .eq { font-family: var(--serif); font-size: 16px; color: var(--muted); margin-top: 4px; }
+.tag.ctxtag { background: var(--accent); color: var(--paper); margin-top: 8px; }

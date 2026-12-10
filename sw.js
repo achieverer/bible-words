@@ -1,6 +1,6 @@
 // Offline support. The app shell is cached on install; Bible data is cached
 // the first time it is opened (so any chapter you've read works offline).
-const VERSION = 'v4';
+const VERSION = 'v5';
 const SHELL = `shell-${VERSION}`, DATA = 'data-v1';
 const SHELL_FILES = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/render.js', 'js/study.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/apple-touch-icon.png'];
 

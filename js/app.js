@@ -35,6 +35,15 @@ async function loadWords(ver, b) {
   return wordData.get(k);
 }
 const verInfo = id => INDEX.versions.find(v => v.id === id);
+// in-context meanings (Phase 4), only for enriched books
+const enrichData = new Map();
+function loadEnrich(ver, b) {
+  if (!(verInfo(ver).enriched || []).includes(b)) return Promise.resolve(null);
+  const k = ver + '/' + b;
+  if (!enrichData.has(k)) enrichData.set(k, getJSON(`data/${ver}/${b}.enrich.json`).catch(() => { enrichData.delete(k); return null; }));
+  return enrichData.get(k);
+}
+const resolvedEnrich = new Map();
 const refVersion = () => INDEX.defaults.en;
 
 // ---------- navigation ----------
@@ -82,6 +91,7 @@ async function show() {
     }
   }
   loadBook(refVersion(), state.book).catch(() => {}); // ready for verse taps and Ask AI
+  { const k = state.ver + '/' + state.book; loadEnrich(state.ver, state.book).then(x => { if (x) resolvedEnrich.set(k, x); }); }
   const keys = Object.keys(book.chapters);
   const i = keys.indexOf(state.ch);
   const prev = $('prevBtn'), next = $('nextBtn');
@@ -155,6 +165,12 @@ function keepVisible(el) {
   });
 }
 
+function inContext(el, tok) {
+  const e = resolvedEnrich.get(current.ver + '/' + state.book);
+  const v = el.closest('.v').dataset.v;
+  const x = e && e[state.ch] && e[state.ch][v] && e[state.ch][v][tok[0]];
+  return x || null;
+}
 function tokenOf(el) {
   const v = el.closest('.v').dataset.v;
   const toks = current.words && current.words.v[state.ch][v];
@@ -170,7 +186,7 @@ function meaningOf(h) {
 }
 const formOf = (h, word) => { const f = h.hw || (h.parts && (h.parts.find(p => p.root) || {}).t) || ''; return f && f.toLowerCase() !== word.toLowerCase() ? f : ''; };
 function actionRow(btns) { return `<div class="acts">${btns.filter(Boolean).join('')}</div>`; }
-function aiPromptFor(v, word, h) {
+function aiPromptFor(v, word, h, ctx) {
   const ver = verInfo(current.ver), lang = ver.languageName;
   const en = enFor(resolved.get(refVersion() + '/' + state.book), state.ch, v);
   const enName = (resolved.get(refVersion() + '/' + state.book) || {}).name;
@@ -182,6 +198,7 @@ function aiPromptFor(v, word, h) {
   if (word) {
     lines.push(`Word I tapped: ${word}${h && h.r ? ` (reading: ${h.r})` : ''}`);
     if (h && h.src !== 'none') lines.push(`My dictionary says: ${formOf(h, word) ? formOf(h, word) + ' — ' : ''}${meaningOf(h)}`);
+    if (ctx) lines.push(`Meaning in this verse (from the app): ${ctx[1]}${ctx[2] ? ' — ' + ctx[2] : ''}`);
   }
   lines.push('', 'My question: ');
   return lines.join('\n');
@@ -196,6 +213,10 @@ function showWord(el) {
   if (!h) return openSheet(`<div class="wd ${lang}">${esc(surface)}</div><p class="none">Word data is still loading…</p>`);
   let html = `<div class="wd ${lang}">${esc(surface)}</div>`;
   if (lang === 'ja' && h.r) html += `<div class="rd">${esc(h.r)}</div>`;
+  const ctxM = inContext(el, tok);
+  if (ctxM) {
+    html += `<div class="inctx"><p class="vtext">${esc(ctxM[1])}</p>${ctxM[2] ? `<div class="eq">${esc(ctxM[2])}</div>` : ''}<span class="tag ctxtag">In-context meaning · this verse</span></div><h4 class="ctxh">Dictionary</h4>`;
+  }
   const full = lang === 'tl'; // Tagalog: full help (root + affix). Italian: lemma + meaning only.
   if (h.src === 'dict') {
     const head = [];
@@ -221,13 +242,13 @@ function showWord(el) {
   openSheet(html);
   keepVisible(el);
   if ($('sayW')) $('sayW').onclick = () => speak(h.r && lang !== 'ja' ? h.r : surface, lang);
-  $('aiW').onclick = () => askAI(aiPromptFor(v, surface, h), toast);
+  $('aiW').onclick = () => askAI(aiPromptFor(v, surface, h, ctxM), toast);
   $('saveW').onclick = async e => {
     const b = e.currentTarget;
     try {
       if (Saved.ids.has(id)) { await Saved.del(id); b.textContent = '☆ Save'; b.classList.remove('on'); return; }
       await Saved.put({ id, ver: current.ver, lang, book: state.book, ch: state.ch, v, s: tok[0], e: tok[1], verse: verseText(v), refName: refName(v),
-        word: surface, r: h.r || '', hw: formOf(h, surface), meaning: meaningOf(h), box: 1, seen: 0, added: Date.now() });
+        word: surface, r: h.r || '', hw: formOf(h, surface), meaning: ctxM ? ctxM[1] : meaningOf(h), box: 1, seen: 0, added: Date.now() });
       b.textContent = '★ Saved'; b.classList.add('on');
     } catch { toast(STORAGE_OFF, 4000); }
   };
@@ -333,7 +354,7 @@ function about() {
 
 // ---------- settings, offline, about ----------
 const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
-const bookFiles = (ver, b) => [`data/${ver}/${b}.json`, `data/${ver}/${b}.words.json`, `data/${refVersion()}/${b}.json`, ...(INDEX.context ? [`data/context/${b}.json`] : [])];
+const bookFiles = (ver, b) => [`data/${ver}/${b}.json`, `data/${ver}/${b}.words.json`, ...((verInfo(ver).enriched || []).includes(b) ? [`data/${ver}/${b}.enrich.json`] : []), `data/${refVersion()}/${b}.json`, ...(INDEX.context ? [`data/context/${b}.json`] : [])];
 const bookBytes = (ver, b) => (verInfo(ver).books.find(x => x.id === b) || {}).bytes + ((verInfo(refVersion()).books.find(x => x.id === b) || {}).bytes || 0) + ((INDEX.context && INDEX.context.books[b]) || 0);
 async function dataCache() { if (!('caches' in window)) throw new Error('no cache'); return caches.open('data-v1'); }
 async function isSaved(ver, b) {
