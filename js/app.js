@@ -1,11 +1,8 @@
 import { renderChapter, expandWords, esc } from './render.js';
+import { LS, voiceFor, speak, Saved, STORAGE_OFF, isDue, reviewPanel, askAI, AI_SITES, backup, restore } from './study.js';
 
 const $ = id => document.getElementById(id);
 const reader = $('reader'), sheet = $('sheet'), sheetBody = $('sheetBody');
-const LS = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable: keep working without memory */ } },
-};
 
 let INDEX = null;           // data/index.json
 let AFFIX = {};             // Tagalog affix notes
@@ -13,7 +10,8 @@ const books = new Map();    // "ver/BOOK" -> book json
 const wordData = new Map(); // "ver/BOOK" -> words json
 const state = { lang: 'tl', ver: null, book: 'JHN', ch: '1' };
 const LANG_LABEL = { tl: 'TL', it: 'IT', ja: 'JA' };
-const settings = { furigana: LS.get('furigana', true) };   // Japanese readings above kanji: on by default
+const settings = { furigana: LS.get('furigana', true), showEn: LS.get('showEn', false) };   // furigana on, English verses off by default
+const resolved = new Map(); // "ver/BOOK" -> loaded book (for things that must happen inside a tap)
 document.body.classList.toggle('nofuri', !settings.furigana);
 let current = null;         // { book, words }
 
@@ -25,7 +23,7 @@ async function getJSON(url) {
 const bookUrl = (ver, b) => `data/${ver}/${b}.json`;
 async function loadBook(ver, b) {
   const k = ver + '/' + b;
-  if (!books.has(k)) books.set(k, getJSON(bookUrl(ver, b)).catch(e => { books.delete(k); throw e; }));
+  if (!books.has(k)) books.set(k, getJSON(bookUrl(ver, b)).then(x => { resolved.set(k, x); return x; }).catch(e => { books.delete(k); throw e; }));
   return books.get(k);
 }
 async function loadWords(ver, b) {
@@ -73,13 +71,17 @@ async function show() {
   const words = wordData.has(state.ver + '/' + state.book) ? await loadWords(state.ver, state.book) : null;
   reader.innerHTML = title + renderChapter(ch, words && words.v[state.ch]);
   current = { book, words, ver: state.ver };
+  const here = document.title;
+  addEnglish(here);
   if (!words) {
     const w = await loadWords(state.ver, state.book);
-    if (w && current.book === book && document.title === `${book.name} ${state.ch} · Bible Words`) {
+    if (w && current.book === book && document.title === here) {
       current.words = w;
       reader.innerHTML = title + renderChapter(ch, w.v[state.ch]);
+      addEnglish(here);
     }
   }
+  loadBook(refVersion(), state.book).catch(() => {}); // ready for verse taps and Ask AI
   const keys = Object.keys(book.chapters);
   const i = keys.indexOf(state.ch);
   const prev = $('prevBtn'), next = $('nextBtn');
@@ -90,6 +92,25 @@ async function show() {
   next.onclick = () => go(state.ver, state.book, keys[i + 1]);
   if (pendingVerse) { const n = parseInt(pendingVerse, 10); const el = [...reader.querySelectorAll('.v')].find(x => { const [a, z] = x.dataset.v.split('-').map(Number); return n >= a && n <= (z || a); }); pendingVerse = null; if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); return; } }
   window.scrollTo(0, 0);
+}
+
+// English (WEB) under each verse, when switched on. Added beside the text, never into it.
+function enFor(enBook, ch, v) {
+  const c = enBook && enBook.chapters[ch];
+  if (!c) return null;
+  const [a, z] = v.split('-').map(n => parseInt(n, 10));
+  const want = new Set(Array.from({ length: Math.max(0, (z || a) - a) + 1 }, (_, i) => String(a + i)));
+  const list = c.verses.filter(x => x.v === v || want.has(x.v));
+  return list.length ? list.map(x => (list.length > 1 ? `[${x.v}] ` : '') + x.t).join(' ') : null;
+}
+async function addEnglish(here) {
+  if (!settings.showEn) return;
+  let en; try { en = await loadBook(refVersion(), state.book); } catch { return; }
+  if (document.title !== here) return;
+  reader.querySelectorAll('.en').forEach(x => x.remove());
+  const last = new Map();
+  reader.querySelectorAll('.v').forEach(el => last.set(el.dataset.v, el));
+  for (const [v, el] of last) { const t = enFor(en, state.ch, v); if (t) el.insertAdjacentHTML('afterend', `<span class="en" lang="en">${esc(t)}</span>`); }
 }
 
 // ---------- language switcher (keeps book, chapter and the verse you were reading) ----------
@@ -139,6 +160,32 @@ function tokenOf(el) {
   const toks = current.words && current.words.v[state.ch][v];
   return { v, tok: toks && toks[+el.dataset.t] };
 }
+const verseText = v => (current.book.chapters[state.ch].verses.find(x => x.v === v) || {}).t || '';
+const refName = v => `${current.book.name} ${state.ch}:${v}`;
+function meaningOf(h) {
+  if (h.g && h.g.length) return h.g.slice(0, 2).join('; ');
+  const root = h.parts && h.parts.find(p => p.root);
+  if (root) return `root ${root.t}${root.g ? ' (' + root.g + ')' : ''} — automatic analysis`;
+  return 'no dictionary entry';
+}
+const formOf = (h, word) => { const f = h.hw || (h.parts && (h.parts.find(p => p.root) || {}).t) || ''; return f && f.toLowerCase() !== word.toLowerCase() ? f : ''; };
+function actionRow(btns) { return `<div class="acts">${btns.filter(Boolean).join('')}</div>`; }
+function aiPromptFor(v, word, h) {
+  const ver = verInfo(current.ver), lang = ver.languageName;
+  const en = enFor(resolved.get(refVersion() + '/' + state.book), state.ch, v);
+  const enName = (resolved.get(refVersion() + '/' + state.book) || {}).name;
+  const lines = [`I'm learning ${lang} by reading the Bible. Please help me understand this.`, '',
+    `Bible version: ${ver.name}`,
+    `Reference: ${refName(v)}${enName ? ` (${enName} ${state.ch}:${v})` : ''}`,
+    `Verse (${lang}): ${verseText(v)}`];
+  if (en) lines.push(`English (World English Bible): ${en}`);
+  if (word) {
+    lines.push(`Word I tapped: ${word}${h && h.r ? ` (reading: ${h.r})` : ''}`);
+    if (h && h.src !== 'none') lines.push(`My dictionary says: ${formOf(h, word) ? formOf(h, word) + ' — ' : ''}${meaningOf(h)}`);
+  }
+  lines.push('', 'My question: ');
+  return lines.join('\n');
+}
 
 function showWord(el) {
   clearMarks(); el.classList.add('on');
@@ -164,8 +211,26 @@ function showWord(el) {
   if (h.src === 'dict') html += `<span class="tag">Dictionary meaning · ${lang === 'ja' ? 'JMdict' : 'Wiktionary'}</span>`;
   else if (h.src === 'auto') html += `<span class="tag auto">No dictionary entry for this form — automatic root analysis, may be wrong</span>`;
   else html += `<p class="none">No dictionary entry for this word.</p>`;
+  const { v } = tokenOf(el);
+  const id = `${current.ver}/${state.book}/${state.ch}/${v}/${tok[0]}`;
+  const saved = Saved.ids.has(id);
+  html += actionRow([
+    voiceFor(lang) && `<button id="sayW" aria-label="Pronounce">🔊</button>`,
+    `<button id="saveW" class="${saved ? 'on' : ''}">${saved ? '★ Saved' : '☆ Save'}</button>`,
+    `<button id="aiW">Ask AI</button>`]);
   openSheet(html);
   keepVisible(el);
+  if ($('sayW')) $('sayW').onclick = () => speak(h.r && lang !== 'ja' ? h.r : surface, lang);
+  $('aiW').onclick = () => askAI(aiPromptFor(v, surface, h), toast);
+  $('saveW').onclick = async e => {
+    const b = e.currentTarget;
+    try {
+      if (Saved.ids.has(id)) { await Saved.del(id); b.textContent = '☆ Save'; b.classList.remove('on'); return; }
+      await Saved.put({ id, ver: current.ver, lang, book: state.book, ch: state.ch, v, s: tok[0], e: tok[1], verse: verseText(v), refName: refName(v),
+        word: surface, r: h.r || '', hw: formOf(h, surface), meaning: meaningOf(h), box: 1, seen: 0, added: Date.now() });
+      b.textContent = '★ Saved'; b.classList.add('on');
+    } catch { toast(STORAGE_OFF, 4000); }
+  };
 }
 
 function breakdownHTML(h, surface) {
@@ -189,18 +254,47 @@ async function showVerse(v, el) {
   const pieces = document.querySelectorAll(`.v[data-v="${CSS.escape(v)}"]`);
   try {
     const b = await loadBook(en, state.book);
-    const ch = b.chapters[state.ch];
     // a combined verse like "7-8" shows English verses 7 and 8
-    const [a, z] = v.split('-').map(n => parseInt(n, 10));
-    const want = new Set(Array.from({ length: (z || a) - a + 1 }, (_, i) => String(a + i)));
-    const list = ch ? ch.verses.filter(x => x.v === v || want.has(x.v)) : [];
-    const verse = list.length ? { t: list.map(x => (list.length > 1 ? `[${x.v}] ` : '') + x.t).join(' ') } : null;
+    const t = enFor(b, state.ch, v);
+    const lang = verInfo(current.ver).language;
     openSheet(`<div class="vref">${esc(b.name)} ${esc(state.ch)}:${esc(v)} · ${esc(enInfo.shortName)}</div>`
-      + (verse ? `<p class="vtext">${esc(verse.t)}</p>` : `<p class="none">No matching verse in the ${esc(enInfo.name)} (verse numbering differs here).</p>`));
+      + (t ? `<p class="vtext">${esc(t)}</p>` : `<p class="none">No matching verse in the ${esc(enInfo.name)} (verse numbering differs here).</p>`)
+      + actionRow([voiceFor(lang) && `<button id="sayV">🔊 Listen</button>`, `<button id="aiV">Ask AI</button>`])
+      + `<div id="ctx"></div>`);
     keepVisible(pieces[pieces.length - 1] || el);
+    if ($('sayV')) $('sayV').onclick = () => speak(verseText(v), lang);
+    $('aiV').onclick = () => askAI(aiPromptFor(v), toast);
+    showContext(v, el);
   } catch {
     openSheet(`<div class="vref">${esc(state.ch)}:${esc(v)}</div><p class="none">English text not available offline yet.</p>`);
   }
+}
+
+// ---------- context notes (Easton's Bible Dictionary), loaded only when needed ----------
+const ctxCache = new Map();
+const loadCtx = b => { if (!ctxCache.has(b)) ctxCache.set(b, getJSON(`data/context/${b}.json`).catch(() => { ctxCache.delete(b); return null; })); return ctxCache.get(b); };
+const eCache = new Map();
+const loadEaston = L => { if (!eCache.has(L)) eCache.set(L, getJSON(`data/easton/${L}.json`).catch(() => { eCache.delete(L); return null; })); return eCache.get(L); };
+async function showContext(v, el) {
+  const here = document.title, c = await loadCtx(state.book);
+  const box = $('ctx'); if (!box || !c || document.title !== here) return;
+  const [a, z] = v.split('-').map(n => parseInt(n, 10));
+  const ids = [];
+  for (let n = a; n <= (z || a); n++) for (const id of ((c.v[state.ch] || {})[String(n)] || [])) if (!ids.includes(id)) ids.push(id);
+  const names = [...new Set(ids.map(id => c.n[id]))];
+  if (!names.length) return;
+  box.innerHTML = `<h4 class="ctxh">Context</h4><div class="chips">${names.map(n => `<button class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
+  box.onclick = async e => {
+    const ch = e.target.closest('.chip'); if (!ch) return;
+    const name = ch.dataset.n, L = /^[A-Za-z]/.test(name) ? name[0].toUpperCase() : '_';
+    const shard = await loadEaston(L);
+    const entries = shard ? ids.filter(id => c.n[id] === name && shard[id]).map(id => shard[id][1]) : [];
+    openSheet(`<button class="linkbtn" id="ctxBack">‹ Back to verse</button><div class="wd">${esc(name)}</div>`
+      + (entries.length ? entries.map((t, i) => `${entries.length > 1 ? `<h4 class="ctxh">${i + 1}.</h4>` : ''}${t.split('\n\n').map(p => `<p class="etext">${esc(p)}</p>`).join('')}`).join('')
+        : '<p class="none">This note isn’t available offline yet.</p>')
+      + '<span class="tag">Easton’s Bible Dictionary (1897)</span>');
+    $('ctxBack').onclick = () => showVerse(v, el);
+  };
 }
 
 // ---------- panels ----------
@@ -232,13 +326,15 @@ function about() {
     <p class="small">Every verse is shown exactly as published, word for word. Words are only wrapped for tapping; a verification script checks the displayed text against the original files.</p>
     <h3>Word meanings</h3>
     <div class="lic"><h4>Tagalog and Italian dictionaries</h4><p>Meanings, dictionary forms and word roots from English Wiktionary (https://en.wiktionary.org), via kaikki.org, licensed CC BY-SA 4.0. “Automatic root analysis” entries are computed by this app and may be wrong.</p></div>
-    <div class="lic"><h4>Japanese dictionary</h4><p>Meanings from JMdict, © Electronic Dictionary Research and Development Group (EDRDG), used under the CC BY-SA 4.0 licence (https://www.edrdg.org/edrdg/licence.html), via jmdict-simplified. Word boundaries and dictionary forms computed with kuromoji (IPADIC) when the app was built.</p></div>`);
+    <div class="lic"><h4>Japanese dictionary</h4><p>Meanings from JMdict, © Electronic Dictionary Research and Development Group (EDRDG), used under the CC BY-SA 4.0 licence (https://www.edrdg.org/edrdg/licence.html), via jmdict-simplified. Word boundaries and dictionary forms computed with kuromoji (IPADIC) when the app was built.</p></div>
+    <h3>Context notes</h3>
+    <div class="lic"><h4>Easton’s Bible Dictionary</h4><p>M. G. Easton, Illustrated Bible Dictionary (1897). Public Domain. Text from the Christian Classics Ethereal Library (https://www.ccel.org/ccel/easton/ebd2). Notes are matched to each verse by the names in the World English Bible, automatically; a match may occasionally be off.</p></div>`);
 }
 
 // ---------- settings, offline, about ----------
 const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
-const bookFiles = (ver, b) => [`data/${ver}/${b}.json`, `data/${ver}/${b}.words.json`, `data/${refVersion()}/${b}.json`];
-const bookBytes = (ver, b) => (verInfo(ver).books.find(x => x.id === b) || {}).bytes + ((verInfo(refVersion()).books.find(x => x.id === b) || {}).bytes || 0);
+const bookFiles = (ver, b) => [`data/${ver}/${b}.json`, `data/${ver}/${b}.words.json`, `data/${refVersion()}/${b}.json`, ...(INDEX.context ? [`data/context/${b}.json`] : [])];
+const bookBytes = (ver, b) => (verInfo(ver).books.find(x => x.id === b) || {}).bytes + ((verInfo(refVersion()).books.find(x => x.id === b) || {}).bytes || 0) + ((INDEX.context && INDEX.context.books[b]) || 0);
 async function dataCache() { if (!('caches' in window)) throw new Error('no cache'); return caches.open('data-v1'); }
 async function isSaved(ver, b) {
   try { const c = await dataCache(); for (const f of bookFiles(ver, b)) if (!(await c.match(new URL(f, location.href).href))) return false; return true; } catch { return false; }
@@ -248,24 +344,47 @@ async function saveBook(ver, b, c) {
     const url = new URL(f, location.href).href;
     if (await c.match(url)) continue;
     const r = await fetch(url, { cache: 'no-cache' });
-    if (!r.ok) { if (f.includes('.words.')) continue; throw new Error(url + ' ' + r.status); }
+    if (!r.ok) { if (f.includes('.words.') || f.includes('/context/')) continue; throw new Error(url + ' ' + r.status); }
     await c.put(url, r);
   }
 }
 async function menu() {
   const ver = verInfo(state.ver), bookName = $('refBtn').querySelector('.bk').textContent;
-  const total = ver.books.reduce((n, b) => n + bookBytes(ver.id, b.id), 0);
+  const total = ver.books.reduce((n, b) => n + bookBytes(ver.id, b.id), 0) + ((INDEX.context && INDEX.context.eastonBytes) || 0);
+  let savedN = 0, dueN = 0;
+  try { const all = await Saved.all(); savedN = all.length; dueN = all.filter(isDue).length; } catch { /* storage off */ }
+  const ai = LS.get('ai', 'claude');
   openPanel('Settings', `
+    <h3>Study</h3>
+    <div class="row"><span class="grow">Saved words<span class="sub">${savedN} saved · ${dueN} to review now</span></span><button class="act" id="revBtn">Review</button></div>
     <h3>Reading</h3>
+    <div class="row"><span class="grow">English under each verse<span class="sub">World English Bible</span></span>
+      <button class="switch" id="enSw" role="switch" aria-checked="${settings.showEn}" aria-label="English under each verse"></button></div>
     <div class="row"><span class="grow">Japanese furigana<span class="sub">Small kana readings above kanji</span></span>
       <button class="switch" id="furiSw" role="switch" aria-checked="${settings.furigana}" aria-label="Japanese furigana"></button></div>
+    <div class="row"><span class="grow">“Ask AI” opens<span class="sub">The question is copied; paste it there</span></span>
+      <div class="seg" id="aiSeg">${Object.entries(AI_SITES).map(([k, x]) => `<button data-ai="${k}" aria-pressed="${k === ai}">${x.name}</button>`).join('')}</div></div>`
+    + `
     <h3>Offline — ${esc(ver.languageName)}</h3>
-    <p class="small">Any chapter you open is kept for offline use automatically. Download to read anywhere without internet. Sizes include the English verses.</p>
+    <p class="small">Any chapter you open is kept for offline use automatically. Download to read anywhere without internet. Sizes include the English verses and context notes.</p>
     <div class="row"><span class="grow">${esc(bookName)}<span class="sub">${fmtSize(bookBytes(ver.id, state.book))}</span></span><span id="dlBookSt"></span></div>
     <div class="row"><span class="grow">Whole Bible<span class="sub">66 books · ${fmtSize(total)}</span></span><span id="dlAllSt"></span></div>
     <p class="small" id="dlMsg"></p>
+    <h3>Backup</h3>
+    <p class="small">Saves your words, review progress, reading places and settings to a file — use it to move to another phone or iPad.</p>
+    <div class="row"><button class="act" id="bkBtn">Back up</button><button class="act ghost" id="rsBtn">Restore…</button><input type="file" id="rsFile" accept="application/json,.json" hidden></div>
     <h3>About</h3>
     <button class="linkbtn" id="aboutLink">About these texts and dictionaries ›</button>`);
+  $('revBtn').onclick = () => reviewPanel(openPanel, $);
+  $('enSw').onclick = e => { settings.showEn = !settings.showEn; LS.set('showEn', settings.showEn); e.currentTarget.setAttribute('aria-checked', settings.showEn); if (settings.showEn) addEnglish(document.title); else reader.querySelectorAll('.en').forEach(x => x.remove()); };
+  $('aiSeg').onclick = e => { const b = e.target.closest('[data-ai]'); if (!b) return; LS.set('ai', b.dataset.ai); $('aiSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+  $('bkBtn').onclick = () => backup(toast);
+  $('rsBtn').onclick = () => $('rsFile').click();
+  $('rsFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { const n = await restore(f); toast(`Restored — ${n} word${n === 1 ? '' : 's'} added or updated`, 3500); setTimeout(() => location.reload(), 1200); }
+    catch (err) { toast(err.message.length < 120 ? err.message : 'That file couldn’t be read.', 4000); }
+  };
   $('furiSw').onclick = e => { settings.furigana = !settings.furigana; LS.set('furigana', settings.furigana); e.currentTarget.setAttribute('aria-checked', settings.furigana); document.body.classList.toggle('nofuri', !settings.furigana); };
   $('aboutLink').onclick = about;
   const msg = t => { const m = $('dlMsg'); if (m) m.textContent = t; };
@@ -287,6 +406,7 @@ async function menu() {
         const el = $('dlAllSt'); if (el) el.innerHTML = `<span class="sub">${i + 1} / ${missing.length}…</span>`;
         await saveBook(verId, missing[i].id, c);
       }
+      for (const L of (INDEX.context && INDEX.context.easton) || []) { const u = new URL(`data/easton/${L}.json`, location.href).href; if (!(await c.match(u))) { const r = await fetch(u); if (r.ok) await c.put(u, r); } }
       done('dlAllSt'); done('dlBookSt');
     } catch (err) { btn('dlAllSt', 'Continue', () => menu()); msg(storageMsg(err)); }
   });
@@ -300,13 +420,14 @@ function storageMsg(err) {
 $('menuBtn').onclick = menu;
 
 let toastTimer;
-export function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 2200); }
+function toast(msg, ms = 2200) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), ms); }
 
 // ---------- start ----------
 async function start() {
   try { INDEX = await getJSON('data/index.json'); }
   catch { reader.innerHTML = '<p class="empty">Couldn’t load the library. Please connect to the internet once.</p>'; return; }
   getJSON('data/tl-affixes.json').then(a => (AFFIX = a)).catch(() => {});
+  Saved.load().catch(() => {});
   window.addEventListener('hashchange', () => { if (parseHash()) show(); });
   if (!parseHash()) {
     const lang = LS.get('lang', 'tl');
