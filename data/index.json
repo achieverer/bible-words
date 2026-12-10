@@ -7,18 +7,1234 @@
    "name": "Biblica® Open Ang Salita ng Diyos",
    "shortName": "ASD",
    "role": "reading",
-   "books": [
-    {
-     "id": "JHN",
-     "name": "Juan",
-     "chapters": 21
-    }
-   ],
    "license": "CC BY-SA 4.0",
    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
    "sourceUrl": "https://open.bible/bibles/biblica-open-tagalog-contemporary-bible-2025",
    "notice": "Biblica® Open Ang Salita ng Diyos (Tagalog Contemporary Bible)\nCopyright © 2009, 2011, 2014, 2025 by Biblica, Inc.\nLicensed under the Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).\nBiblica® is a trademark of Biblica, Inc.\nThe text is shown unmodified, exactly as published.",
-   "licenseNote": "translations/sources/tgl-asd/LICENSE-NOTE.md"
+   "licenseNote": "translations/sources/tgl-asd/LICENSE-NOTE.md",
+   "books": [
+    {
+     "id": "GEN",
+     "name": "Genesis",
+     "chapters": 50,
+     "bytes": 276314
+    },
+    {
+     "id": "EXO",
+     "name": "Exodus",
+     "chapters": 40,
+     "bytes": 223475
+    },
+    {
+     "id": "LEV",
+     "name": "Leviticus",
+     "chapters": 27,
+     "bytes": 142330
+    },
+    {
+     "id": "NUM",
+     "name": "Mga Bilang",
+     "chapters": 36,
+     "bytes": 194289
+    },
+    {
+     "id": "DEU",
+     "name": "Deuteronomio",
+     "chapters": 34,
+     "bytes": 201441
+    },
+    {
+     "id": "JOS",
+     "name": "Josue",
+     "chapters": 24,
+     "bytes": 129941
+    },
+    {
+     "id": "JDG",
+     "name": "Mga Hukom",
+     "chapters": 21,
+     "bytes": 157165
+    },
+    {
+     "id": "RUT",
+     "name": "Ruth",
+     "chapters": 4,
+     "bytes": 35935
+    },
+    {
+     "id": "1SA",
+     "name": "1 Samuel",
+     "chapters": 31,
+     "bytes": 201404
+    },
+    {
+     "id": "2SA",
+     "name": "2 Samuel",
+     "chapters": 24,
+     "bytes": 182286
+    },
+    {
+     "id": "1KI",
+     "name": "1 Mga Hari",
+     "chapters": 22,
+     "bytes": 189327
+    },
+    {
+     "id": "2KI",
+     "name": "2 Mga Hari",
+     "chapters": 25,
+     "bytes": 176388
+    },
+    {
+     "id": "1CH",
+     "name": "1 Mga Cronica",
+     "chapters": 29,
+     "bytes": 160898
+    },
+    {
+     "id": "2CH",
+     "name": "2 Mga Cronica",
+     "chapters": 36,
+     "bytes": 196473
+    },
+    {
+     "id": "EZR",
+     "name": "Ezra",
+     "chapters": 10,
+     "bytes": 73460
+    },
+    {
+     "id": "NEH",
+     "name": "Nehemias",
+     "chapters": 13,
+     "bytes": 105341
+    },
+    {
+     "id": "EST",
+     "name": "Ester",
+     "chapters": 10,
+     "bytes": 62443
+    },
+    {
+     "id": "JOB",
+     "name": "Job",
+     "chapters": 42,
+     "bytes": 210656
+    },
+    {
+     "id": "PSA",
+     "name": "Mga Salmo",
+     "chapters": 150,
+     "bytes": 374500
+    },
+    {
+     "id": "PRO",
+     "name": "Mga Kawikaan",
+     "chapters": 31,
+     "bytes": 178909
+    },
+    {
+     "id": "ECC",
+     "name": "Ang Mangangaral",
+     "chapters": 12,
+     "bytes": 70788
+    },
+    {
+     "id": "SNG",
+     "name": "Ang Awit",
+     "chapters": 8,
+     "bytes": 48498
+    },
+    {
+     "id": "ISA",
+     "name": "Isaias",
+     "chapters": 66,
+     "bytes": 352436
+    },
+    {
+     "id": "JER",
+     "name": "Jeremias",
+     "chapters": 52,
+     "bytes": 316216
+    },
+    {
+     "id": "LAM",
+     "name": "Mga Panaghoy",
+     "chapters": 5,
+     "bytes": 57084
+    },
+    {
+     "id": "EZK",
+     "name": "Ezekiel",
+     "chapters": 48,
+     "bytes": 265668
+    },
+    {
+     "id": "DAN",
+     "name": "Daniel",
+     "chapters": 12,
+     "bytes": 112804
+    },
+    {
+     "id": "HOS",
+     "name": "Hoseas",
+     "chapters": 14,
+     "bytes": 79880
+    },
+    {
+     "id": "JOL",
+     "name": "Joel",
+     "chapters": 3,
+     "bytes": 36201
+    },
+    {
+     "id": "AMO",
+     "name": "Amos",
+     "chapters": 9,
+     "bytes": 65503
+    },
+    {
+     "id": "OBA",
+     "name": "Obadias",
+     "chapters": 1,
+     "bytes": 15065
+    },
+    {
+     "id": "JON",
+     "name": "Jonas",
+     "chapters": 4,
+     "bytes": 25934
+    },
+    {
+     "id": "MIC",
+     "name": "Micas",
+     "chapters": 7,
+     "bytes": 54026
+    },
+    {
+     "id": "NAM",
+     "name": "Nahum",
+     "chapters": 3,
+     "bytes": 28831
+    },
+    {
+     "id": "HAB",
+     "name": "Habakuk",
+     "chapters": 3,
+     "bytes": 32483
+    },
+    {
+     "id": "ZEP",
+     "name": "Zefanias",
+     "chapters": 3,
+     "bytes": 31575
+    },
+    {
+     "id": "HAG",
+     "name": "Hageo",
+     "chapters": 2,
+     "bytes": 20713
+    },
+    {
+     "id": "ZEC",
+     "name": "Zacarias",
+     "chapters": 14,
+     "bytes": 76690
+    },
+    {
+     "id": "MAL",
+     "name": "Malakias",
+     "chapters": 4,
+     "bytes": 31608
+    },
+    {
+     "id": "MAT",
+     "name": "Mateo",
+     "chapters": 28,
+     "bytes": 235620
+    },
+    {
+     "id": "MRK",
+     "name": "Marcos",
+     "chapters": 16,
+     "bytes": 168732
+    },
+    {
+     "id": "LUK",
+     "name": "Lucas",
+     "chapters": 24,
+     "bytes": 256249
+    },
+    {
+     "id": "JHN",
+     "name": "Juan",
+     "chapters": 21,
+     "bytes": 170368
+    },
+    {
+     "id": "ACT",
+     "name": "Mga Gawa",
+     "chapters": 28,
+     "bytes": 232517
+    },
+    {
+     "id": "ROM",
+     "name": "Mga Taga-Roma",
+     "chapters": 16,
+     "bytes": 112357
+    },
+    {
+     "id": "1CO",
+     "name": "1 Mga Taga-Corinto",
+     "chapters": 16,
+     "bytes": 111768
+    },
+    {
+     "id": "2CO",
+     "name": "2 Mga Taga-Corinto",
+     "chapters": 13,
+     "bytes": 86543
+    },
+    {
+     "id": "GAL",
+     "name": "Mga Taga-Galacia",
+     "chapters": 6,
+     "bytes": 50895
+    },
+    {
+     "id": "EPH",
+     "name": "Mga Taga-Efeso",
+     "chapters": 6,
+     "bytes": 49972
+    },
+    {
+     "id": "PHP",
+     "name": "Mga Taga-Filipos",
+     "chapters": 4,
+     "bytes": 39536
+    },
+    {
+     "id": "COL",
+     "name": "Mga Taga-Colosas",
+     "chapters": 4,
+     "bytes": 38075
+    },
+    {
+     "id": "1TH",
+     "name": "1 Mga Taga-Tesalonica",
+     "chapters": 5,
+     "bytes": 35256
+    },
+    {
+     "id": "2TH",
+     "name": "2 Mga Taga-Tesalonica",
+     "chapters": 3,
+     "bytes": 23211
+    },
+    {
+     "id": "1TI",
+     "name": "1 Timoteo",
+     "chapters": 6,
+     "bytes": 47771
+    },
+    {
+     "id": "2TI",
+     "name": "2 Timoteo",
+     "chapters": 4,
+     "bytes": 37332
+    },
+    {
+     "id": "TIT",
+     "name": "Tito",
+     "chapters": 3,
+     "bytes": 25082
+    },
+    {
+     "id": "PHM",
+     "name": "Filemon",
+     "chapters": 1,
+     "bytes": 12671
+    },
+    {
+     "id": "HEB",
+     "name": "Mga Hebreo",
+     "chapters": 13,
+     "bytes": 98306
+    },
+    {
+     "id": "JAS",
+     "name": "Santiago",
+     "chapters": 5,
+     "bytes": 46100
+    },
+    {
+     "id": "1PE",
+     "name": "1 Pedro",
+     "chapters": 5,
+     "bytes": 47763
+    },
+    {
+     "id": "2PE",
+     "name": "2 Pedro",
+     "chapters": 3,
+     "bytes": 33031
+    },
+    {
+     "id": "1JN",
+     "name": "1 Juan",
+     "chapters": 5,
+     "bytes": 31451
+    },
+    {
+     "id": "2JN",
+     "name": "2 Juan",
+     "chapters": 1,
+     "bytes": 9983
+    },
+    {
+     "id": "3JN",
+     "name": "3 Juan",
+     "chapters": 1,
+     "bytes": 11289
+    },
+    {
+     "id": "JUD",
+     "name": "Judas",
+     "chapters": 1,
+     "bytes": 20386
+    },
+    {
+     "id": "REV",
+     "name": "Pahayag",
+     "chapters": 22,
+     "bytes": 126441
+    }
+   ],
+   "bytes": 7353683
+  },
+  {
+   "id": "ita-riv",
+   "language": "it",
+   "languageName": "Italiano",
+   "name": "Riveduta 1927 (Luzzi)",
+   "shortName": "Riveduta",
+   "role": "reading",
+   "license": "Public Domain",
+   "licenseUrl": "https://ebible.org/Scriptures/details.php?id=ita1927",
+   "sourceUrl": "https://ebible.org/Scriptures/details.php?id=ita1927",
+   "notice": "Riveduta Bibbia 1927 — The Holy Bible in Italian, Riveduta 1927.\nPublic Domain.\nSource: eBible.org (contributor: Bible Society in Italy).",
+   "licenseNote": "translations/sources/ita-riv/LICENSE-NOTE.md",
+   "books": [
+    {
+     "id": "GEN",
+     "name": "Genesi",
+     "chapters": 50,
+     "bytes": 258892
+    },
+    {
+     "id": "EXO",
+     "name": "Esodo",
+     "chapters": 40,
+     "bytes": 214399
+    },
+    {
+     "id": "LEV",
+     "name": "Levitico",
+     "chapters": 27,
+     "bytes": 138798
+    },
+    {
+     "id": "NUM",
+     "name": "Numeri",
+     "chapters": 36,
+     "bytes": 193419
+    },
+    {
+     "id": "DEU",
+     "name": "Deuteronomio",
+     "chapters": 34,
+     "bytes": 207002
+    },
+    {
+     "id": "JOS",
+     "name": "Giosué",
+     "chapters": 24,
+     "bytes": 130515
+    },
+    {
+     "id": "JDG",
+     "name": "Giudici",
+     "chapters": 21,
+     "bytes": 153185
+    },
+    {
+     "id": "RUT",
+     "name": "Rut",
+     "chapters": 4,
+     "bytes": 33421
+    },
+    {
+     "id": "1SA",
+     "name": "1 Samuele",
+     "chapters": 31,
+     "bytes": 197654
+    },
+    {
+     "id": "2SA",
+     "name": "2 Samuele",
+     "chapters": 24,
+     "bytes": 174061
+    },
+    {
+     "id": "1KI",
+     "name": "1 Re",
+     "chapters": 22,
+     "bytes": 187164
+    },
+    {
+     "id": "2KI",
+     "name": "2 Re",
+     "chapters": 25,
+     "bytes": 174286
+    },
+    {
+     "id": "1CH",
+     "name": "1 Cronache",
+     "chapters": 29,
+     "bytes": 154553
+    },
+    {
+     "id": "2CH",
+     "name": "2 Cronache",
+     "chapters": 36,
+     "bytes": 197293
+    },
+    {
+     "id": "EZR",
+     "name": "Esdra",
+     "chapters": 10,
+     "bytes": 71681
+    },
+    {
+     "id": "NEH",
+     "name": "Neemia",
+     "chapters": 13,
+     "bytes": 102518
+    },
+    {
+     "id": "EST",
+     "name": "Ester",
+     "chapters": 10,
+     "bytes": 58047
+    },
+    {
+     "id": "JOB",
+     "name": "Giobbe",
+     "chapters": 42,
+     "bytes": 207380
+    },
+    {
+     "id": "PSA",
+     "name": "Salmi",
+     "chapters": 150,
+     "bytes": 349296
+    },
+    {
+     "id": "PRO",
+     "name": "Proverbi",
+     "chapters": 31,
+     "bytes": 159244
+    },
+    {
+     "id": "ECC",
+     "name": "Ecclesiaste",
+     "chapters": 12,
+     "bytes": 65444
+    },
+    {
+     "id": "SNG",
+     "name": "Cantico dei Cantici",
+     "chapters": 8,
+     "bytes": 38063
+    },
+    {
+     "id": "ISA",
+     "name": "Isaia",
+     "chapters": 66,
+     "bytes": 331238
+    },
+    {
+     "id": "JER",
+     "name": "Geremia",
+     "chapters": 52,
+     "bytes": 303321
+    },
+    {
+     "id": "LAM",
+     "name": "Lamentazioni",
+     "chapters": 5,
+     "bytes": 50635
+    },
+    {
+     "id": "EZK",
+     "name": "Ezechiele",
+     "chapters": 48,
+     "bytes": 259102
+    },
+    {
+     "id": "DAN",
+     "name": "Daniele",
+     "chapters": 12,
+     "bytes": 109786
+    },
+    {
+     "id": "HOS",
+     "name": "Osea",
+     "chapters": 14,
+     "bytes": 67799
+    },
+    {
+     "id": "JOL",
+     "name": "Gioele",
+     "chapters": 3,
+     "bytes": 31296
+    },
+    {
+     "id": "AMO",
+     "name": "Amos",
+     "chapters": 9,
+     "bytes": 53770
+    },
+    {
+     "id": "OBA",
+     "name": "Abdia",
+     "chapters": 1,
+     "bytes": 12712
+    },
+    {
+     "id": "JON",
+     "name": "Giona",
+     "chapters": 4,
+     "bytes": 21595
+    },
+    {
+     "id": "MIC",
+     "name": "Michea",
+     "chapters": 7,
+     "bytes": 46877
+    },
+    {
+     "id": "NAM",
+     "name": "Nahum",
+     "chapters": 3,
+     "bytes": 25439
+    },
+    {
+     "id": "HAB",
+     "name": "Abacuc",
+     "chapters": 3,
+     "bytes": 28249
+    },
+    {
+     "id": "ZEP",
+     "name": "Sofonia",
+     "chapters": 3,
+     "bytes": 26756
+    },
+    {
+     "id": "HAG",
+     "name": "Aggeo",
+     "chapters": 2,
+     "bytes": 17120
+    },
+    {
+     "id": "ZEC",
+     "name": "Zaccaria",
+     "chapters": 14,
+     "bytes": 67714
+    },
+    {
+     "id": "MAL",
+     "name": "Malachia",
+     "chapters": 4,
+     "bytes": 27868
+    },
+    {
+     "id": "MAT",
+     "name": "Matteo",
+     "chapters": 28,
+     "bytes": 197742
+    },
+    {
+     "id": "MRK",
+     "name": "Marco",
+     "chapters": 16,
+     "bytes": 142271
+    },
+    {
+     "id": "LUK",
+     "name": "Luca",
+     "chapters": 24,
+     "bytes": 222446
+    },
+    {
+     "id": "JHN",
+     "name": "Giovanni",
+     "chapters": 21,
+     "bytes": 140317
+    },
+    {
+     "id": "ACT",
+     "name": "Atti",
+     "chapters": 28,
+     "bytes": 219772
+    },
+    {
+     "id": "ROM",
+     "name": "Romani",
+     "chapters": 16,
+     "bytes": 96641
+    },
+    {
+     "id": "1CO",
+     "name": "1 Corinzi",
+     "chapters": 16,
+     "bytes": 94648
+    },
+    {
+     "id": "2CO",
+     "name": "2 Corinzi",
+     "chapters": 13,
+     "bytes": 73925
+    },
+    {
+     "id": "GAL",
+     "name": "Galati",
+     "chapters": 6,
+     "bytes": 43215
+    },
+    {
+     "id": "EPH",
+     "name": "Efesini",
+     "chapters": 6,
+     "bytes": 44405
+    },
+    {
+     "id": "PHP",
+     "name": "Filippesi",
+     "chapters": 4,
+     "bytes": 33639
+    },
+    {
+     "id": "COL",
+     "name": "Colossesi",
+     "chapters": 4,
+     "bytes": 31793
+    },
+    {
+     "id": "1TH",
+     "name": "1 Tessalonicesi",
+     "chapters": 5,
+     "bytes": 29425
+    },
+    {
+     "id": "2TH",
+     "name": "2 Tessalonicesi",
+     "chapters": 3,
+     "bytes": 18652
+    },
+    {
+     "id": "1TI",
+     "name": "1 Timoteo",
+     "chapters": 6,
+     "bytes": 38554
+    },
+    {
+     "id": "2TI",
+     "name": "2 Timoteo",
+     "chapters": 4,
+     "bytes": 31331
+    },
+    {
+     "id": "TIT",
+     "name": "Tito",
+     "chapters": 3,
+     "bytes": 19281
+    },
+    {
+     "id": "PHM",
+     "name": "Filemone",
+     "chapters": 1,
+     "bytes": 10091
+    },
+    {
+     "id": "HEB",
+     "name": "Ebrei",
+     "chapters": 13,
+     "bytes": 84436
+    },
+    {
+     "id": "JAS",
+     "name": "Giacomo",
+     "chapters": 5,
+     "bytes": 38868
+    },
+    {
+     "id": "1PE",
+     "name": "1 Pietro",
+     "chapters": 5,
+     "bytes": 39397
+    },
+    {
+     "id": "2PE",
+     "name": "2 Pietro",
+     "chapters": 3,
+     "bytes": 29325
+    },
+    {
+     "id": "1JN",
+     "name": "1 Giovanni",
+     "chapters": 5,
+     "bytes": 23228
+    },
+    {
+     "id": "2JN",
+     "name": "2 Giovanni",
+     "chapters": 1,
+     "bytes": 7040
+    },
+    {
+     "id": "3JN",
+     "name": "3 Giovanni",
+     "chapters": 1,
+     "bytes": 8050
+    },
+    {
+     "id": "JUD",
+     "name": "Giuda",
+     "chapters": 1,
+     "bytes": 15785
+    },
+    {
+     "id": "REV",
+     "name": "Apocalisse",
+     "chapters": 22,
+     "bytes": 100223
+    }
+   ],
+   "bytes": 6782092
+  },
+  {
+   "id": "jpn-kougo",
+   "language": "ja",
+   "languageName": "日本語",
+   "name": "口語訳 Kougo-yaku (1954/1955)",
+   "shortName": "口語訳",
+   "role": "reading",
+   "license": "Public Domain",
+   "licenseUrl": "https://github.com/seven1m/open-bibles",
+   "sourceUrl": "https://github.com/seven1m/open-bibles/blob/master/jpn-kougo.osis.xml",
+   "notice": "口語訳「聖書」日本聖書協会 (New Testament 1954, Old Testament 1955).\nPublic Domain.\nText from the open-bibles project; furigana readings are those included in the source file.",
+   "licenseNote": "translations/sources/jpn-kougo/LICENSE-NOTE.md",
+   "books": [
+    {
+     "id": "GEN",
+     "name": "創世記",
+     "chapters": 50,
+     "bytes": 302909
+    },
+    {
+     "id": "EXO",
+     "name": "出エジプト記",
+     "chapters": 40,
+     "bytes": 257955
+    },
+    {
+     "id": "LEV",
+     "name": "レビ記",
+     "chapters": 27,
+     "bytes": 166819
+    },
+    {
+     "id": "NUM",
+     "name": "民数記",
+     "chapters": 36,
+     "bytes": 226494
+    },
+    {
+     "id": "DEU",
+     "name": "申命記",
+     "chapters": 34,
+     "bytes": 236743
+    },
+    {
+     "id": "JOS",
+     "name": "ヨシュア記",
+     "chapters": 24,
+     "bytes": 156762
+    },
+    {
+     "id": "JDG",
+     "name": "士師記",
+     "chapters": 21,
+     "bytes": 178849
+    },
+    {
+     "id": "RUT",
+     "name": "ルツ記",
+     "chapters": 4,
+     "bytes": 39125
+    },
+    {
+     "id": "1SA",
+     "name": "サムエル記上",
+     "chapters": 31,
+     "bytes": 226683
+    },
+    {
+     "id": "2SA",
+     "name": "サムエル記下",
+     "chapters": 24,
+     "bytes": 199575
+    },
+    {
+     "id": "1KI",
+     "name": "列王紀上",
+     "chapters": 22,
+     "bytes": 212319
+    },
+    {
+     "id": "2KI",
+     "name": "列王紀下",
+     "chapters": 25,
+     "bytes": 202853
+    },
+    {
+     "id": "1CH",
+     "name": "歴代志上",
+     "chapters": 29,
+     "bytes": 179040
+    },
+    {
+     "id": "2CH",
+     "name": "歴代志下",
+     "chapters": 36,
+     "bytes": 229617
+    },
+    {
+     "id": "EZR",
+     "name": "エズラ記",
+     "chapters": 10,
+     "bytes": 83474
+    },
+    {
+     "id": "NEH",
+     "name": "ネヘミヤ書",
+     "chapters": 13,
+     "bytes": 119910
+    },
+    {
+     "id": "EST",
+     "name": "エステル記",
+     "chapters": 10,
+     "bytes": 70054
+    },
+    {
+     "id": "JOB",
+     "name": "ヨブ記",
+     "chapters": 42,
+     "bytes": 235565
+    },
+    {
+     "id": "PSA",
+     "name": "詩篇",
+     "chapters": 150,
+     "bytes": 396891
+    },
+    {
+     "id": "PRO",
+     "name": "箴言",
+     "chapters": 31,
+     "bytes": 186782
+    },
+    {
+     "id": "ECC",
+     "name": "伝道の書",
+     "chapters": 12,
+     "bytes": 77877
+    },
+    {
+     "id": "SNG",
+     "name": "雅歌",
+     "chapters": 8,
+     "bytes": 47865
+    },
+    {
+     "id": "ISA",
+     "name": "イザヤ書",
+     "chapters": 66,
+     "bytes": 369576
+    },
+    {
+     "id": "JER",
+     "name": "エレミヤ書",
+     "chapters": 52,
+     "bytes": 352822
+    },
+    {
+     "id": "LAM",
+     "name": "哀歌",
+     "chapters": 5,
+     "bytes": 62467
+    },
+    {
+     "id": "EZK",
+     "name": "エゼキエル書",
+     "chapters": 48,
+     "bytes": 300878
+    },
+    {
+     "id": "DAN",
+     "name": "ダニエル書",
+     "chapters": 12,
+     "bytes": 132263
+    },
+    {
+     "id": "HOS",
+     "name": "ホセア書",
+     "chapters": 14,
+     "bytes": 79612
+    },
+    {
+     "id": "JOL",
+     "name": "ヨエル書",
+     "chapters": 3,
+     "bytes": 37586
+    },
+    {
+     "id": "AMO",
+     "name": "アモス書",
+     "chapters": 9,
+     "bytes": 65263
+    },
+    {
+     "id": "OBA",
+     "name": "オバデヤ書",
+     "chapters": 1,
+     "bytes": 15090
+    },
+    {
+     "id": "JON",
+     "name": "ヨナ書",
+     "chapters": 4,
+     "bytes": 27224
+    },
+    {
+     "id": "MIC",
+     "name": "ミカ書",
+     "chapters": 7,
+     "bytes": 55487
+    },
+    {
+     "id": "NAM",
+     "name": "ナホム書",
+     "chapters": 3,
+     "bytes": 32077
+    },
+    {
+     "id": "HAB",
+     "name": "ハバクク書",
+     "chapters": 3,
+     "bytes": 35902
+    },
+    {
+     "id": "ZEP",
+     "name": "ゼパニヤ書",
+     "chapters": 3,
+     "bytes": 32656
+    },
+    {
+     "id": "HAG",
+     "name": "ハガイ書",
+     "chapters": 2,
+     "bytes": 20132
+    },
+    {
+     "id": "ZEC",
+     "name": "ゼカリヤ書",
+     "chapters": 14,
+     "bytes": 82471
+    },
+    {
+     "id": "MAL",
+     "name": "マラキ書",
+     "chapters": 4,
+     "bytes": 32019
+    },
+    {
+     "id": "MAT",
+     "name": "マタイによる福音書",
+     "chapters": 28,
+     "bytes": 254061
+    },
+    {
+     "id": "MRK",
+     "name": "マルコによる福音書",
+     "chapters": 16,
+     "bytes": 181506
+    },
+    {
+     "id": "LUK",
+     "name": "ルカによる福音書",
+     "chapters": 24,
+     "bytes": 287504
+    },
+    {
+     "id": "JHN",
+     "name": "ヨハネによる福音書",
+     "chapters": 21,
+     "bytes": 181588
+    },
+    {
+     "id": "ACT",
+     "name": "使徒行伝",
+     "chapters": 28,
+     "bytes": 284683
+    },
+    {
+     "id": "ROM",
+     "name": "ローマ人への手紙",
+     "chapters": 16,
+     "bytes": 122087
+    },
+    {
+     "id": "1CO",
+     "name": "コリント人への第一の手紙",
+     "chapters": 16,
+     "bytes": 121216
+    },
+    {
+     "id": "2CO",
+     "name": "コリント人への第二の手紙",
+     "chapters": 13,
+     "bytes": 91741
+    },
+    {
+     "id": "GAL",
+     "name": "ガラテヤ人への手紙",
+     "chapters": 6,
+     "bytes": 55598
+    },
+    {
+     "id": "EPH",
+     "name": "エペソ人への手紙",
+     "chapters": 6,
+     "bytes": 57642
+    },
+    {
+     "id": "PHP",
+     "name": "ピリピ人への手紙",
+     "chapters": 4,
+     "bytes": 44547
+    },
+    {
+     "id": "COL",
+     "name": "コロサイ人への手紙",
+     "chapters": 4,
+     "bytes": 42241
+    },
+    {
+     "id": "1TH",
+     "name": "テサロニケ人への第一の手紙",
+     "chapters": 5,
+     "bytes": 37150
+    },
+    {
+     "id": "2TH",
+     "name": "テサロニケ人への第二の手紙",
+     "chapters": 3,
+     "bytes": 24043
+    },
+    {
+     "id": "1TI",
+     "name": "テモテヘの第一の手紙",
+     "chapters": 6,
+     "bytes": 51458
+    },
+    {
+     "id": "2TI",
+     "name": "テモテヘの第二の手紙",
+     "chapters": 4,
+     "bytes": 40153
+    },
+    {
+     "id": "TIT",
+     "name": "テトスヘの手紙",
+     "chapters": 3,
+     "bytes": 26887
+    },
+    {
+     "id": "PHM",
+     "name": "ピレモンヘの手紙",
+     "chapters": 1,
+     "bytes": 12790
+    },
+    {
+     "id": "HEB",
+     "name": "ヘブル人への手紙",
+     "chapters": 13,
+     "bytes": 107500
+    },
+    {
+     "id": "JAS",
+     "name": "ヤコブの手紙",
+     "chapters": 5,
+     "bytes": 52594
+    },
+    {
+     "id": "1PE",
+     "name": "ペテロの第一の手紙",
+     "chapters": 5,
+     "bytes": 52822
+    },
+    {
+     "id": "2PE",
+     "name": "ペテロの第二の手紙",
+     "chapters": 3,
+     "bytes": 36541
+    },
+    {
+     "id": "1JN",
+     "name": "ヨハネの第一の手紙",
+     "chapters": 5,
+     "bytes": 32281
+    },
+    {
+     "id": "2JN",
+     "name": "ヨハネの第二の手紙",
+     "chapters": 1,
+     "bytes": 9594
+    },
+    {
+     "id": "3JN",
+     "name": "ヨハネの第三の手紙",
+     "chapters": 1,
+     "bytes": 9511
+    },
+    {
+     "id": "JUD",
+     "name": "ユダの手紙",
+     "chapters": 1,
+     "bytes": 20545
+    },
+    {
+     "id": "REV",
+     "name": "ヨハネの黙示録",
+     "chapters": 22,
+     "bytes": 136600
+    }
+   ],
+   "bytes": 8142569
   },
   {
    "id": "eng-web",
@@ -27,21 +1243,415 @@
    "name": "World English Bible",
    "shortName": "WEB",
    "role": "reference",
-   "books": [
-    {
-     "id": "JHN",
-     "name": "John",
-     "chapters": 21
-    }
-   ],
    "license": "Public Domain",
    "licenseUrl": "https://ebible.org/web/",
    "sourceUrl": "https://ebible.org/Scriptures/details.php?id=engwebp",
-   "notice": "The World English Bible is in the Public Domain. That means that it is not copyrighted. However, \"World English Bible\" is a Trademark of eBible.org."
+   "notice": "The World English Bible is in the Public Domain. That means that it is not copyrighted. However, \"World English Bible\" is a Trademark of eBible.org.",
+   "books": [
+    {
+     "id": "GEN",
+     "name": "Genesis",
+     "chapters": 50,
+     "bytes": 62657
+    },
+    {
+     "id": "EXO",
+     "name": "Exodus",
+     "chapters": 40,
+     "bytes": 49253
+    },
+    {
+     "id": "LEV",
+     "name": "Leviticus",
+     "chapters": 27,
+     "bytes": 31878
+    },
+    {
+     "id": "NUM",
+     "name": "Numbers",
+     "chapters": 36,
+     "bytes": 46381
+    },
+    {
+     "id": "DEU",
+     "name": "Deuteronomy",
+     "chapters": 34,
+     "bytes": 43425
+    },
+    {
+     "id": "JOS",
+     "name": "Joshua",
+     "chapters": 24,
+     "bytes": 28571
+    },
+    {
+     "id": "JDG",
+     "name": "Judges",
+     "chapters": 21,
+     "bytes": 31340
+    },
+    {
+     "id": "RUT",
+     "name": "Ruth",
+     "chapters": 4,
+     "bytes": 5091
+    },
+    {
+     "id": "1SA",
+     "name": "1 Samuel",
+     "chapters": 31,
+     "bytes": 41917
+    },
+    {
+     "id": "2SA",
+     "name": "2 Samuel",
+     "chapters": 24,
+     "bytes": 35972
+    },
+    {
+     "id": "1KI",
+     "name": "1 Kings",
+     "chapters": 22,
+     "bytes": 39556
+    },
+    {
+     "id": "2KI",
+     "name": "2 Kings",
+     "chapters": 25,
+     "bytes": 36137
+    },
+    {
+     "id": "1CH",
+     "name": "1 Chronicles",
+     "chapters": 29,
+     "bytes": 36116
+    },
+    {
+     "id": "2CH",
+     "name": "2 Chronicles",
+     "chapters": 36,
+     "bytes": 42152
+    },
+    {
+     "id": "EZR",
+     "name": "Ezra",
+     "chapters": 10,
+     "bytes": 13073
+    },
+    {
+     "id": "NEH",
+     "name": "Nehemiah",
+     "chapters": 13,
+     "bytes": 19401
+    },
+    {
+     "id": "EST",
+     "name": "Esther",
+     "chapters": 10,
+     "bytes": 9761
+    },
+    {
+     "id": "JOB",
+     "name": "Job",
+     "chapters": 42,
+     "bytes": 39498
+    },
+    {
+     "id": "PSA",
+     "name": "Psalms",
+     "chapters": 150,
+     "bytes": 89434
+    },
+    {
+     "id": "PRO",
+     "name": "Proverbs",
+     "chapters": 31,
+     "bytes": 31919
+    },
+    {
+     "id": "ECC",
+     "name": "Ecclesiastes",
+     "chapters": 12,
+     "bytes": 10772
+    },
+    {
+     "id": "SNG",
+     "name": "Song of Solomon",
+     "chapters": 8,
+     "bytes": 6392
+    },
+    {
+     "id": "ISA",
+     "name": "Isaiah",
+     "chapters": 66,
+     "bytes": 73464
+    },
+    {
+     "id": "JER",
+     "name": "Jeremiah",
+     "chapters": 52,
+     "bytes": 74832
+    },
+    {
+     "id": "LAM",
+     "name": "Lamentations",
+     "chapters": 5,
+     "bytes": 8260
+    },
+    {
+     "id": "EZK",
+     "name": "Ezekiel",
+     "chapters": 48,
+     "bytes": 59842
+    },
+    {
+     "id": "DAN",
+     "name": "Daniel",
+     "chapters": 12,
+     "bytes": 20046
+    },
+    {
+     "id": "HOS",
+     "name": "Hosea",
+     "chapters": 14,
+     "bytes": 11781
+    },
+    {
+     "id": "JOL",
+     "name": "Joel",
+     "chapters": 3,
+     "bytes": 4895
+    },
+    {
+     "id": "AMO",
+     "name": "Amos",
+     "chapters": 9,
+     "bytes": 8885
+    },
+    {
+     "id": "OBA",
+     "name": "Obadiah",
+     "chapters": 1,
+     "bytes": 1648
+    },
+    {
+     "id": "JON",
+     "name": "Jonah",
+     "chapters": 4,
+     "bytes": 3023
+    },
+    {
+     "id": "MIC",
+     "name": "Micah",
+     "chapters": 7,
+     "bytes": 7459
+    },
+    {
+     "id": "NAM",
+     "name": "Nahum",
+     "chapters": 3,
+     "bytes": 3103
+    },
+    {
+     "id": "HAB",
+     "name": "Habakkuk",
+     "chapters": 3,
+     "bytes": 3742
+    },
+    {
+     "id": "ZEP",
+     "name": "Zephaniah",
+     "chapters": 3,
+     "bytes": 3586
+    },
+    {
+     "id": "HAG",
+     "name": "Haggai",
+     "chapters": 2,
+     "bytes": 2227
+    },
+    {
+     "id": "ZEC",
+     "name": "Zechariah",
+     "chapters": 14,
+     "bytes": 11610
+    },
+    {
+     "id": "MAL",
+     "name": "Malachi",
+     "chapters": 4,
+     "bytes": 3829
+    },
+    {
+     "id": "MAT",
+     "name": "Matthew",
+     "chapters": 28,
+     "bytes": 43300
+    },
+    {
+     "id": "MRK",
+     "name": "Mark",
+     "chapters": 16,
+     "bytes": 28273
+    },
+    {
+     "id": "LUK",
+     "name": "Luke",
+     "chapters": 24,
+     "bytes": 48310
+    },
+    {
+     "id": "JHN",
+     "name": "John",
+     "chapters": 21,
+     "bytes": 33595
+    },
+    {
+     "id": "ACT",
+     "name": "Acts",
+     "chapters": 28,
+     "bytes": 46281
+    },
+    {
+     "id": "ROM",
+     "name": "Romans",
+     "chapters": 16,
+     "bytes": 19109
+    },
+    {
+     "id": "1CO",
+     "name": "1 Corinthians",
+     "chapters": 16,
+     "bytes": 18224
+    },
+    {
+     "id": "2CO",
+     "name": "2 Corinthians",
+     "chapters": 13,
+     "bytes": 12576
+    },
+    {
+     "id": "GAL",
+     "name": "Galatians",
+     "chapters": 6,
+     "bytes": 6895
+    },
+    {
+     "id": "EPH",
+     "name": "Ephesians",
+     "chapters": 6,
+     "bytes": 6688
+    },
+    {
+     "id": "PHP",
+     "name": "Philippians",
+     "chapters": 4,
+     "bytes": 5028
+    },
+    {
+     "id": "COL",
+     "name": "Colossians",
+     "chapters": 4,
+     "bytes": 4718
+    },
+    {
+     "id": "1TH",
+     "name": "1 Thessalonians",
+     "chapters": 5,
+     "bytes": 4204
+    },
+    {
+     "id": "2TH",
+     "name": "2 Thessalonians",
+     "chapters": 3,
+     "bytes": 2473
+    },
+    {
+     "id": "1TI",
+     "name": "1 Timothy",
+     "chapters": 6,
+     "bytes": 5628
+    },
+    {
+     "id": "2TI",
+     "name": "2 Timothy",
+     "chapters": 4,
+     "bytes": 4321
+    },
+    {
+     "id": "TIT",
+     "name": "Titus",
+     "chapters": 3,
+     "bytes": 2595
+    },
+    {
+     "id": "PHM",
+     "name": "Philemon",
+     "chapters": 1,
+     "bytes": 1280
+    },
+    {
+     "id": "HEB",
+     "name": "Hebrews",
+     "chapters": 13,
+     "bytes": 14979
+    },
+    {
+     "id": "JAS",
+     "name": "James",
+     "chapters": 5,
+     "bytes": 5368
+    },
+    {
+     "id": "1PE",
+     "name": "1 Peter",
+     "chapters": 5,
+     "bytes": 5885
+    },
+    {
+     "id": "2PE",
+     "name": "2 Peter",
+     "chapters": 3,
+     "bytes": 3863
+    },
+    {
+     "id": "1JN",
+     "name": "1 John",
+     "chapters": 5,
+     "bytes": 4342
+    },
+    {
+     "id": "2JN",
+     "name": "2 John",
+     "chapters": 1,
+     "bytes": 877
+    },
+    {
+     "id": "3JN",
+     "name": "3 John",
+     "chapters": 1,
+     "bytes": 923
+    },
+    {
+     "id": "JUD",
+     "name": "Jude",
+     "chapters": 1,
+     "bytes": 1895
+    },
+    {
+     "id": "REV",
+     "name": "Revelation",
+     "chapters": 22,
+     "bytes": 20075
+    }
+   ],
+   "bytes": 1404633
   }
  ],
  "defaults": {
   "tl": "tgl-asd",
+  "it": "ita-riv",
+  "ja": "jpn-kougo",
   "en": "eng-web"
  }
 }

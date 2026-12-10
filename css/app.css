@@ -98,3 +98,34 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 99px; font-size: 15px; }
 /* room to scroll the last lines above the sheet */
 .reader::after { content: ""; display: block; height: 45vh; }
+
+/* language switcher */
+.langs { display: flex; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 2px; }
+.langs button { min-width: 44px; min-height: 40px; padding: 0 8px; border-radius: 8px; font-size: 15px; font-weight: 650; color: var(--muted); }
+.langs button[aria-selected="true"] { background: var(--accent); color: var(--paper); }
+.ref { display: flex; min-width: 0; max-width: 50vw; white-space: nowrap; }
+.ref .bk { overflow: hidden; text-overflow: ellipsis; min-width: 0; margin-right: .3em; }
+
+/* Japanese */
+.reader.ja { font-family: var(--jp); font-size: 20px; line-height: 2.15; }
+.reader.ja .w { padding: .3em 0; margin: -.3em 0; }
+ruby rt { font-size: .5em; color: var(--muted); font-family: var(--jp); }
+body.nofuri .reader rt { display: none; }
+.wd.ja, .vtext.ja { font-family: var(--jp); }
+.rd { font-size: 17px; color: var(--muted); font-family: var(--jp); margin-top: 2px; }
+
+/* settings / offline */
+.row { display: flex; align-items: center; gap: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 8px 0; font-size: 16px; }
+.row .grow { flex: 1; }
+.row .sub { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.row button.act { min-height: 40px; padding: 0 14px; border-radius: 9px; background: var(--accent); color: var(--paper); font-weight: 600; font-size: 15px; white-space: nowrap; }
+.row button.act:disabled { background: var(--line); color: var(--muted); }
+.row .ok { color: #2e7d32; font-weight: 600; font-size: 15px; white-space: nowrap; }
+@media (prefers-color-scheme: dark) { .row .ok { color: #81c784; } }
+.switch { position: relative; width: 52px; height: 32px; border-radius: 99px; background: var(--line); flex: none; }
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch[aria-checked="true"]::after { transform: translateX(20px); }
+.linkbtn { color: var(--accent); font-size: 16px; padding: 10px 0; }
+.booklist h3 { margin: 18px 0 4px; }
+.booklist button.cur { color: var(--accent); font-weight: 650; }

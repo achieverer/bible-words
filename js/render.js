@@ -21,6 +21,19 @@ export function expandWords(chapterWords) {
 // chapter: { verses:[{v,t,br}], heads:[{before,type,t}] }
 // words:   { "v": [[start,end,dictIndex], ...] } for this chapter (optional)
 // returns HTML string of block elements
+// text slice [s, e) of a verse, with furigana (<ruby>) for readings fully inside it
+function slice(verse, s, e) {
+  if (!verse.rb) return esc(verse.t.slice(s, e));
+  let html = '', pos = s;
+  for (const [o, len, reading] of verse.rb) {
+    if (o < s || o + len > e) continue;
+    if (o > pos) html += esc(verse.t.slice(pos, o));
+    html += `<ruby>${esc(verse.t.slice(o, o + len))}<rt>${esc(reading)}</rt></ruby>`;
+    pos = o + len;
+  }
+  return html + esc(verse.t.slice(pos, e));
+}
+
 export function renderChapter(chapter, words, opts = {}) {
   const out = [];
   let open = false;
@@ -49,11 +62,11 @@ export function renderChapter(chapter, words, opts = {}) {
       let pos = from;
       while (ti < toks.length && toks[ti][0] < to) {
         const [s, e, d] = toks[ti];
-        if (s > pos) html += esc(verse.t.slice(pos, s));
-        html += `<span class="w" data-t="${ti}">${opts.wordHTML ? opts.wordHTML(verse, toks[ti], ti) : esc(verse.t.slice(s, e))}</span>`;
+        if (s > pos) html += slice(verse, pos, s);
+        html += `<span class="w" data-t="${ti}">${slice(verse, s, e)}</span>`;
         pos = e; ti++;
       }
-      if (pos < to) html += esc(verse.t.slice(pos, to));
+      if (pos < to) html += slice(verse, pos, to);
       html += '</span>';
       out.push(html);
     }

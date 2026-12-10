@@ -12,6 +12,9 @@ let AFFIX = {};             // Tagalog affix notes
 const books = new Map();    // "ver/BOOK" -> book json
 const wordData = new Map(); // "ver/BOOK" -> words json
 const state = { lang: 'tl', ver: null, book: 'JHN', ch: '1' };
+const LANG_LABEL = { tl: 'TL', it: 'IT', ja: 'JA' };
+const settings = { furigana: LS.get('furigana', true) };   // Japanese readings above kanji: on by default
+document.body.classList.toggle('nofuri', !settings.furigana);
 let current = null;         // { book, words }
 
 async function getJSON(url) {
@@ -55,12 +58,15 @@ async function show() {
   const bookMeta = ver && ver.books.find(b => b.id === state.book);
   if (!bookMeta) { reader.innerHTML = '<p class="empty">This book is not installed yet.</p>'; return; }
   remember();
+  document.documentElement.lang = state.lang;
+  reader.className = 'reader ' + state.lang;
+  renderLangs();
   let book;
   try { book = await loadBook(state.ver, state.book); }
   catch { reader.innerHTML = '<p class="empty">Couldn’t load this chapter. If you’re offline, open it once while online first.</p>'; return; }
   const ch = book.chapters[state.ch];
   if (!ch) { go(state.ver, state.book, Object.keys(book.chapters)[0], true); return; }
-  $('refBtn').textContent = `${book.name} ${state.ch}`;
+  $('refBtn').innerHTML = `<span class="bk">${esc(book.name)}</span> ${esc(state.ch)}`;
   document.title = `${book.name} ${state.ch} · Bible Words`;
   const title = `<h1>${esc(book.name)} ${esc(state.ch)}</h1>`;
   // 1) text first (fast), 2) then make words tappable when word data arrives
@@ -69,7 +75,7 @@ async function show() {
   current = { book, words, ver: state.ver };
   if (!words) {
     const w = await loadWords(state.ver, state.book);
-    if (w && current.book === book && $('refBtn').textContent === `${book.name} ${state.ch}`) {
+    if (w && current.book === book && document.title === `${book.name} ${state.ch} · Bible Words`) {
       current.words = w;
       reader.innerHTML = title + renderChapter(ch, w.v[state.ch]);
     }
@@ -82,8 +88,29 @@ async function show() {
   next.querySelector('span').textContent = i < keys.length - 1 ? keys[i + 1] : '';
   prev.onclick = () => go(state.ver, state.book, keys[i - 1]);
   next.onclick = () => go(state.ver, state.book, keys[i + 1]);
+  if (pendingVerse) { const n = parseInt(pendingVerse, 10); const el = [...reader.querySelectorAll('.v')].find(x => { const [a, z] = x.dataset.v.split('-').map(Number); return n >= a && n <= (z || a); }); pendingVerse = null; if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); return; } }
   window.scrollTo(0, 0);
 }
+
+// ---------- language switcher (keeps book, chapter and the verse you were reading) ----------
+let pendingVerse = null;
+function readingLangs() { return [...new Set(INDEX.versions.filter(v => v.role === 'reading').map(v => v.language))]; }
+function renderLangs() {
+  $('langs').innerHTML = readingLangs().map(l => `<button role="tab" data-l="${l}" aria-selected="${l === state.lang}" aria-label="${esc(INDEX.versions.find(v => v.language === l).languageName)}">${LANG_LABEL[l] || l.toUpperCase()}</button>`).join('');
+}
+function topVerse() {
+  for (const el of reader.querySelectorAll('.v')) if (el.getBoundingClientRect().bottom > 70) return el.dataset.v;
+  return null;
+}
+$('langs').onclick = e => {
+  const b = e.target.closest('[data-l]');
+  if (!b || b.dataset.l === state.lang) return;
+  const ver = INDEX.defaults[b.dataset.l] || INDEX.versions.find(v => v.language === b.dataset.l).id;
+  const v = topVerse();
+  pendingVerse = v && v !== '1' ? v.split('-')[0] : null;
+  const has = verInfo(ver).books.some(x => x.id === state.book);
+  go(ver, has ? state.book : verInfo(ver).books[0].id, has ? state.ch : '1');
+};
 
 // ---------- taps ----------
 reader.addEventListener('click', e => {
@@ -117,22 +144,24 @@ function showWord(el) {
   clearMarks(); el.classList.add('on');
   const { tok } = tokenOf(el);
   const h = tok ? current.words.dict[tok[2]] : null;
-  const surface = el.textContent;
-  if (!h) return openSheet(`<div class="wd">${esc(surface)}</div><p class="none">Word data is still loading…</p>`);
-  let html = `<div class="wd">${esc(surface)}</div>`;
-  const full = verInfo(current.ver).language === 'tl'; // Tagalog: full help (root + affix)
+  const lang = verInfo(current.ver).language;
+  const surface = h ? h.f : [...el.childNodes].map(n => n.nodeName === 'RUBY' ? n.firstChild.textContent : n.textContent).join('');
+  if (!h) return openSheet(`<div class="wd ${lang}">${esc(surface)}</div><p class="none">Word data is still loading…</p>`);
+  let html = `<div class="wd ${lang}">${esc(surface)}</div>`;
+  if (lang === 'ja' && h.r) html += `<div class="rd">${esc(h.r)}</div>`;
+  const full = lang === 'tl'; // Tagalog: full help (root + affix). Italian: lemma + meaning only.
   if (h.src === 'dict') {
     const head = [];
-    if (h.hw && h.hw.toLowerCase() !== surface.toLowerCase()) head.push(`dictionary form: <b>${esc(h.hw)}</b>`);
+    if (h.hw && h.hw.toLowerCase() !== surface.toLowerCase()) head.push(`dictionary form: <b>${esc(h.hw)}</b>${lang === 'ja' && h.hwr && h.hwr !== h.hw ? ` (${esc(h.hwr)})` : ''}`);
     if (h.from && !/^form of/.test(h.from)) head.push(esc(h.from));
     if (head.length) html += `<div class="hw">${head.join(' · ')}</div>`;
     html += `<ul class="gl">${h.g.map((g, i) => `<li>${i === 0 && h.pos ? `<span class="pos">${esc(h.pos)}</span>` : ''}${esc(g)}</li>`).join('')}</ul>`;
     if (h.more) html += `<ul class="gl">${h.more.g.map((g, i) => `<li>${i === 0 ? `<span class="pos">${esc(h.more.pos)}</span>` : ''}${esc(g)}</li>`).join('')}</ul>`;
   }
-  if (h.note) html += `<div class="small">${esc(h.note)}</div>`;
+  if (h.note && lang === 'tl') html += `<div class="small">${esc(h.note)}</div>`;
   if (full && h.parts && h.parts.length) html += breakdownHTML(h, surface);
   else if (h.src === 'dict' && (h.aspect || h.focus)) html += `<div class="small">${[h.aspect && 'Aspect: ' + h.aspect, h.focus].filter(Boolean).map(esc).join(' · ')}</div>`;
-  if (h.src === 'dict') html += `<span class="tag">Dictionary meaning · Wiktionary</span>`;
+  if (h.src === 'dict') html += `<span class="tag">Dictionary meaning · ${lang === 'ja' ? 'JMdict' : 'Wiktionary'}</span>`;
   else if (h.src === 'auto') html += `<span class="tag auto">No dictionary entry for this form — automatic root analysis, may be wrong</span>`;
   else html += `<p class="none">No dictionary entry for this word.</p>`;
   openSheet(html);
@@ -182,7 +211,10 @@ $('panelBack').onclick = closePanel;
 $('refBtn').onclick = () => {
   const ver = verInfo(state.ver);
   if (ver.books.length === 1) return chapterPicker(ver.books[0]);
-  openPanel('Books', `<div class="booklist">${ver.books.map(b => `<button data-b="${b.id}">${esc(b.name)}</button>`).join('')}</div>`);
+  const NT = ver.books.findIndex(b => b.id === 'MAT');
+  const list = bs => bs.map(b => `<button data-b="${b.id}" class="${b.id === state.book ? 'cur' : ''}">${esc(b.name)}</button>`).join('');
+  openPanel('Books', `<div class="booklist">${NT > 0 ? `<h3>Old Testament</h3>${list(ver.books.slice(0, NT))}<h3>New Testament</h3>${list(ver.books.slice(NT))}` : list(ver.books)}</div>`);
+  const cur = $('panelBody').querySelector('.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
   $('panelBody').onclick = e => { const b = e.target.closest('[data-b]'); if (b) chapterPicker(ver.books.find(x => x.id === b.dataset.b)); };
 };
 function chapterPicker(b) {
@@ -191,7 +223,7 @@ function chapterPicker(b) {
   $('panelBody').onclick = e => { const c = e.target.closest('[data-c]'); if (c) { closePanel(); go(state.ver, b.id, c.dataset.c); } };
 }
 
-$('aboutBtn').onclick = () => {
+function about() {
   const lic = INDEX.versions.map(v => `<div class="lic"><h4>${esc(v.name)} (${esc(v.languageName)})</h4>
     <p>${esc(v.notice)}</p>
     <p>License: ${v.licenseUrl ? `<a href="${esc(v.licenseUrl)}" target="_blank" rel="noopener">${esc(v.license)}</a>` : esc(v.license)}${v.sourceUrl ? ` · <a href="${esc(v.sourceUrl)}" target="_blank" rel="noopener">Source</a>` : ''}</p>
@@ -199,8 +231,73 @@ $('aboutBtn').onclick = () => {
   openPanel('About these texts', `<h3>Bible texts</h3>${lic}
     <p class="small">Every verse is shown exactly as published, word for word. Words are only wrapped for tapping; a verification script checks the displayed text against the original files.</p>
     <h3>Word meanings</h3>
-    <div class="lic"><h4>Tagalog dictionary</h4><p>Meanings and word roots from English Wiktionary (https://en.wiktionary.org), via kaikki.org, licensed CC BY-SA 4.0. “Automatic root analysis” entries are computed by this app and may be wrong.</p></div>`);
-};
+    <div class="lic"><h4>Tagalog and Italian dictionaries</h4><p>Meanings, dictionary forms and word roots from English Wiktionary (https://en.wiktionary.org), via kaikki.org, licensed CC BY-SA 4.0. “Automatic root analysis” entries are computed by this app and may be wrong.</p></div>
+    <div class="lic"><h4>Japanese dictionary</h4><p>Meanings from JMdict, © Electronic Dictionary Research and Development Group (EDRDG), used under the CC BY-SA 4.0 licence (https://www.edrdg.org/edrdg/licence.html), via jmdict-simplified. Word boundaries and dictionary forms computed with kuromoji (IPADIC) when the app was built.</p></div>`);
+}
+
+// ---------- settings, offline, about ----------
+const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const bookFiles = (ver, b) => [`data/${ver}/${b}.json`, `data/${ver}/${b}.words.json`, `data/${refVersion()}/${b}.json`];
+const bookBytes = (ver, b) => (verInfo(ver).books.find(x => x.id === b) || {}).bytes + ((verInfo(refVersion()).books.find(x => x.id === b) || {}).bytes || 0);
+async function dataCache() { if (!('caches' in window)) throw new Error('no cache'); return caches.open('data-v1'); }
+async function isSaved(ver, b) {
+  try { const c = await dataCache(); for (const f of bookFiles(ver, b)) if (!(await c.match(new URL(f, location.href).href))) return false; return true; } catch { return false; }
+}
+async function saveBook(ver, b, c) {
+  for (const f of bookFiles(ver, b)) {
+    const url = new URL(f, location.href).href;
+    if (await c.match(url)) continue;
+    const r = await fetch(url, { cache: 'no-cache' });
+    if (!r.ok) { if (f.includes('.words.')) continue; throw new Error(url + ' ' + r.status); }
+    await c.put(url, r);
+  }
+}
+async function menu() {
+  const ver = verInfo(state.ver), bookName = $('refBtn').querySelector('.bk').textContent;
+  const total = ver.books.reduce((n, b) => n + bookBytes(ver.id, b.id), 0);
+  openPanel('Settings', `
+    <h3>Reading</h3>
+    <div class="row"><span class="grow">Japanese furigana<span class="sub">Small kana readings above kanji</span></span>
+      <button class="switch" id="furiSw" role="switch" aria-checked="${settings.furigana}" aria-label="Japanese furigana"></button></div>
+    <h3>Offline — ${esc(ver.languageName)}</h3>
+    <p class="small">Any chapter you open is kept for offline use automatically. Download to read anywhere without internet. Sizes include the English verses.</p>
+    <div class="row"><span class="grow">${esc(bookName)}<span class="sub">${fmtSize(bookBytes(ver.id, state.book))}</span></span><span id="dlBookSt"></span></div>
+    <div class="row"><span class="grow">Whole Bible<span class="sub">66 books · ${fmtSize(total)}</span></span><span id="dlAllSt"></span></div>
+    <p class="small" id="dlMsg"></p>
+    <h3>About</h3>
+    <button class="linkbtn" id="aboutLink">About these texts and dictionaries ›</button>`);
+  $('furiSw').onclick = e => { settings.furigana = !settings.furigana; LS.set('furigana', settings.furigana); e.currentTarget.setAttribute('aria-checked', settings.furigana); document.body.classList.toggle('nofuri', !settings.furigana); };
+  $('aboutLink').onclick = about;
+  const msg = t => { const m = $('dlMsg'); if (m) m.textContent = t; };
+  const btn = (id, label, fn) => { const el = $(id); if (el) { el.innerHTML = `<button class="act">${label}</button>`; el.firstChild.onclick = fn; } };
+  const done = id => { const el = $(id); if (el) el.innerHTML = '<span class="ok">✓ Offline</span>'; };
+  const verId = ver.id, bookId = state.book;
+  (await isSaved(verId, bookId)) ? done('dlBookSt') : btn('dlBookSt', 'Download', async () => {
+    try { $('dlBookSt').innerHTML = '<span class="sub">Saving…</span>'; await keepStorage(); await saveBook(verId, bookId, await dataCache()); done('dlBookSt'); }
+    catch (err) { btn('dlBookSt', 'Retry', () => menu()); msg(storageMsg(err)); }
+  });
+  const savedAll = await Promise.all(ver.books.map(b => isSaved(verId, b.id)));
+  const missing = ver.books.filter((b, i) => !savedAll[i]);
+  if (!missing.length) done('dlAllSt');
+  else btn('dlAllSt', missing.length < ver.books.length ? `Download rest (${missing.length})` : 'Download', async () => {
+    try {
+      await keepStorage();
+      const c = await dataCache();
+      for (let i = 0; i < missing.length; i++) {
+        const el = $('dlAllSt'); if (el) el.innerHTML = `<span class="sub">${i + 1} / ${missing.length}…</span>`;
+        await saveBook(verId, missing[i].id, c);
+      }
+      done('dlAllSt'); done('dlBookSt');
+    } catch (err) { btn('dlAllSt', 'Continue', () => menu()); msg(storageMsg(err)); }
+  });
+}
+async function keepStorage() { try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch { /* optional */ } }
+function storageMsg(err) {
+  return /quota|storage|no cache/i.test(String(err && (err.name + err.message)))
+    ? 'This device has no room (or storage is turned off) for offline books. Free some space, or check that the browser is not in private mode.'
+    : 'Download stopped — probably no internet connection. Tap to continue when you are back online; finished books are kept.';
+}
+$('menuBtn').onclick = menu;
 
 let toastTimer;
 export function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 2200); }
