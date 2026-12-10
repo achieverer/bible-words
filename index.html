@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bible Words</title>
+<meta name="description" content="Read Scripture in Tagalog, Italian and Japanese; tap any word for its English meaning.">
+<meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16140f" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bible Words">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="bar">
+  <button id="refBtn" class="ref" aria-haspopup="dialog">…</button>
+  <div class="spacer"></div>
+  <button id="aboutBtn" class="icon" aria-label="About these texts">ⓘ</button>
+</header>
+
+<main id="reader" class="reader" aria-live="polite">
+  <p class="loading">Loading…</p>
+</main>
+
+<nav class="chapnav" id="chapnav">
+  <button id="prevBtn" aria-label="Previous chapter">‹ <span></span></button>
+  <button id="nextBtn" aria-label="Next chapter"><span></span> ›</button>
+</nav>
+
+<!-- bottom sheet: word help / verse English -->
+<div id="sheet" class="sheet" role="dialog" aria-modal="false" hidden>
+  <button class="close" id="sheetClose" aria-label="Close">×</button>
+  <div id="sheetBody"></div>
+</div>
+
+<!-- full-screen panels -->
+<div id="panel" class="panel" role="dialog" aria-modal="true" hidden>
+  <header class="bar">
+    <button id="panelBack" class="icon" aria-label="Back">‹</button>
+    <h2 id="panelTitle"></h2>
+    <div class="spacer"></div>
+  </header>
+  <div id="panelBody" class="panelbody"></div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

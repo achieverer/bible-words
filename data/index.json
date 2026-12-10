@@ -1,0 +1,47 @@
+{
+ "versions": [
+  {
+   "id": "tgl-asd",
+   "language": "tl",
+   "languageName": "Tagalog",
+   "name": "Biblica® Open Ang Salita ng Diyos",
+   "shortName": "ASD",
+   "role": "reading",
+   "books": [
+    {
+     "id": "JHN",
+     "name": "Juan",
+     "chapters": 21
+    }
+   ],
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://open.bible/bibles/biblica-open-tagalog-contemporary-bible-2025",
+   "notice": "Biblica® Open Ang Salita ng Diyos (Tagalog Contemporary Bible)\nCopyright © 2009, 2011, 2014, 2025 by Biblica, Inc.\nLicensed under the Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).\nBiblica® is a trademark of Biblica, Inc.\nThe text is shown unmodified, exactly as published.",
+   "licenseNote": "translations/sources/tgl-asd/LICENSE-NOTE.md"
+  },
+  {
+   "id": "eng-web",
+   "language": "en",
+   "languageName": "English",
+   "name": "World English Bible",
+   "shortName": "WEB",
+   "role": "reference",
+   "books": [
+    {
+     "id": "JHN",
+     "name": "John",
+     "chapters": 21
+    }
+   ],
+   "license": "Public Domain",
+   "licenseUrl": "https://ebible.org/web/",
+   "sourceUrl": "https://ebible.org/Scriptures/details.php?id=engwebp",
+   "notice": "The World English Bible is in the Public Domain. That means that it is not copyrighted. However, \"World English Bible\" is a Trademark of eBible.org."
+  }
+ ],
+ "defaults": {
+  "tl": "tgl-asd",
+  "en": "eng-web"
+ }
+}
