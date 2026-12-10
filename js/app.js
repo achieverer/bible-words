@@ -443,6 +443,16 @@ $('menuBtn').onclick = menu;
 let toastTimer;
 function toast(msg, ms = 2200) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), ms); }
 
+// On the very first visit, the library list and the chapter load before the offline
+// helper (sw.js) is running, so it never saw them. Save them now, so the chapter you
+// just read also opens without internet.
+async function keepWhatWasLoaded() {
+  const c = await dataCache();
+  const urls = new Set(performance.getEntriesByType('resource').map(e => e.name)
+    .filter(u => u.startsWith(location.origin) && u.includes('/data/')));
+  for (const u of urls) if (!(await c.match(u))) { const r = await fetch(u); if (r.ok) await c.put(u, r); }
+}
+
 // ---------- start ----------
 async function start() {
   try { INDEX = await getJSON('data/index.json'); }
@@ -458,6 +468,6 @@ async function start() {
     const book = pos && v.books.some(b => b.id === pos.book) ? pos.book : v.books[0].id;
     go(ver, book, pos && pos.book === book ? pos.ch : '1', true);
   } else show();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(keepWhatWasLoaded).catch(() => {});
 }
 start();

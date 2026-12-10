@@ -13,7 +13,23 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+// Speed: start downloading the library list and the book you're reading right away,
+// at the same time as the app code, instead of one after another.
+(function () {
+  function pre(u) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = u; document.head.appendChild(l); }
+  pre('data/index.json');
+  try {
+    var m = location.hash.match(/^#\/?([\w-]+)\/([A-Z0-9]{3})\//), p = null;
+    if (m) p = { ver: m[1], book: m[2] };
+    else { var lang = JSON.parse(localStorage.getItem('lang') || '"tl"'); p = JSON.parse(localStorage.getItem('pos:' + lang) || 'null'); }
+    if (p && /^[\w-]+$/.test(p.ver) && /^[A-Z0-9]{3}$/.test(p.book)) pre('data/' + p.ver + '/' + p.book + '.json');
+  } catch (e) { /* no saved place yet: the app picks one */ }
+})();
+</script>
 <link rel="stylesheet" href="css/app.css">
+<link rel="modulepreload" href="js/render.js">
+<link rel="modulepreload" href="js/study.js">
 </head>
 <body>
 <header class="bar">

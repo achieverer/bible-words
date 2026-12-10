@@ -163,3 +163,6 @@ body.nofuri .reader rt { display: none; }
 .inctx .vtext { margin: 0; font-weight: 600; }
 .inctx .eq { font-family: var(--serif); font-size: 16px; color: var(--muted); margin-top: 4px; }
 .tag.ctxtag { background: var(--accent); color: var(--paper); margin-top: 8px; }
+
+/* Speed on older phones: only lay out the paragraphs that are on screen (long chapters like Psalm 119). */
+.reader p { content-visibility: auto; contain-intrinsic-size: auto 2.6em; }

@@ -432,283 +432,283 @@
      "id": "GEN",
      "name": "Genesi",
      "chapters": 50,
-     "bytes": 258892
+     "bytes": 259060
     },
     {
      "id": "EXO",
      "name": "Esodo",
      "chapters": 40,
-     "bytes": 214399
+     "bytes": 215068
     },
     {
      "id": "LEV",
      "name": "Levitico",
      "chapters": 27,
-     "bytes": 138798
+     "bytes": 138800
     },
     {
      "id": "NUM",
      "name": "Numeri",
      "chapters": 36,
-     "bytes": 193419
+     "bytes": 193522
     },
     {
      "id": "DEU",
      "name": "Deuteronomio",
      "chapters": 34,
-     "bytes": 207002
+     "bytes": 207547
     },
     {
      "id": "JOS",
      "name": "Giosué",
      "chapters": 24,
-     "bytes": 130515
+     "bytes": 131109
     },
     {
      "id": "JDG",
      "name": "Giudici",
      "chapters": 21,
-     "bytes": 153185
+     "bytes": 153731
     },
     {
      "id": "RUT",
      "name": "Rut",
      "chapters": 4,
-     "bytes": 33421
+     "bytes": 33345
     },
     {
      "id": "1SA",
      "name": "1 Samuele",
      "chapters": 31,
-     "bytes": 197654
+     "bytes": 197838
     },
     {
      "id": "2SA",
      "name": "2 Samuele",
      "chapters": 24,
-     "bytes": 174061
+     "bytes": 174501
     },
     {
      "id": "1KI",
      "name": "1 Re",
      "chapters": 22,
-     "bytes": 187164
+     "bytes": 187532
     },
     {
      "id": "2KI",
      "name": "2 Re",
      "chapters": 25,
-     "bytes": 174286
+     "bytes": 173955
     },
     {
      "id": "1CH",
      "name": "1 Cronache",
      "chapters": 29,
-     "bytes": 154553
+     "bytes": 154396
     },
     {
      "id": "2CH",
      "name": "2 Cronache",
      "chapters": 36,
-     "bytes": 197293
+     "bytes": 197545
     },
     {
      "id": "EZR",
      "name": "Esdra",
      "chapters": 10,
-     "bytes": 71681
+     "bytes": 71966
     },
     {
      "id": "NEH",
      "name": "Neemia",
      "chapters": 13,
-     "bytes": 102518
+     "bytes": 102330
     },
     {
      "id": "EST",
      "name": "Ester",
      "chapters": 10,
-     "bytes": 58047
+     "bytes": 58168
     },
     {
      "id": "JOB",
      "name": "Giobbe",
      "chapters": 42,
-     "bytes": 207380
+     "bytes": 207856
     },
     {
      "id": "PSA",
      "name": "Salmi",
      "chapters": 150,
-     "bytes": 349296
+     "bytes": 350356
     },
     {
      "id": "PRO",
      "name": "Proverbi",
      "chapters": 31,
-     "bytes": 159244
+     "bytes": 159245
     },
     {
      "id": "ECC",
      "name": "Ecclesiaste",
      "chapters": 12,
-     "bytes": 65444
+     "bytes": 65460
     },
     {
      "id": "SNG",
      "name": "Cantico dei Cantici",
      "chapters": 8,
-     "bytes": 38063
+     "bytes": 38112
     },
     {
      "id": "ISA",
      "name": "Isaia",
      "chapters": 66,
-     "bytes": 331238
+     "bytes": 331555
     },
     {
      "id": "JER",
      "name": "Geremia",
      "chapters": 52,
-     "bytes": 303321
+     "bytes": 303978
     },
     {
      "id": "LAM",
      "name": "Lamentazioni",
      "chapters": 5,
-     "bytes": 50635
+     "bytes": 50777
     },
     {
      "id": "EZK",
      "name": "Ezechiele",
      "chapters": 48,
-     "bytes": 259102
+     "bytes": 259867
     },
     {
      "id": "DAN",
      "name": "Daniele",
      "chapters": 12,
-     "bytes": 109786
+     "bytes": 109995
     },
     {
      "id": "HOS",
      "name": "Osea",
      "chapters": 14,
-     "bytes": 67799
+     "bytes": 67347
     },
     {
      "id": "JOL",
      "name": "Gioele",
      "chapters": 3,
-     "bytes": 31296
+     "bytes": 31288
     },
     {
      "id": "AMO",
      "name": "Amos",
      "chapters": 9,
-     "bytes": 53770
+     "bytes": 53538
     },
     {
      "id": "OBA",
      "name": "Abdia",
      "chapters": 1,
-     "bytes": 12712
+     "bytes": 12594
     },
     {
      "id": "JON",
      "name": "Giona",
      "chapters": 4,
-     "bytes": 21595
+     "bytes": 21514
     },
     {
      "id": "MIC",
      "name": "Michea",
      "chapters": 7,
-     "bytes": 46877
+     "bytes": 46922
     },
     {
      "id": "NAM",
      "name": "Nahum",
      "chapters": 3,
-     "bytes": 25439
+     "bytes": 25299
     },
     {
      "id": "HAB",
      "name": "Abacuc",
      "chapters": 3,
-     "bytes": 28249
+     "bytes": 28500
     },
     {
      "id": "ZEP",
      "name": "Sofonia",
      "chapters": 3,
-     "bytes": 26756
+     "bytes": 26784
     },
     {
      "id": "HAG",
      "name": "Aggeo",
      "chapters": 2,
-     "bytes": 17120
+     "bytes": 17017
     },
     {
      "id": "ZEC",
      "name": "Zaccaria",
      "chapters": 14,
-     "bytes": 67714
+     "bytes": 67913
     },
     {
      "id": "MAL",
      "name": "Malachia",
      "chapters": 4,
-     "bytes": 27868
+     "bytes": 27854
     },
     {
      "id": "MAT",
      "name": "Matteo",
      "chapters": 28,
-     "bytes": 197742
+     "bytes": 198177
     },
     {
      "id": "MRK",
      "name": "Marco",
      "chapters": 16,
-     "bytes": 142271
+     "bytes": 142711
     },
     {
      "id": "LUK",
      "name": "Luca",
      "chapters": 24,
-     "bytes": 222446
+     "bytes": 223196
     },
     {
      "id": "JHN",
      "name": "Giovanni",
      "chapters": 21,
-     "bytes": 248058
+     "bytes": 248160
     },
     {
      "id": "ACT",
      "name": "Atti",
      "chapters": 28,
-     "bytes": 219772
+     "bytes": 220212
     },
     {
      "id": "ROM",
      "name": "Romani",
      "chapters": 16,
-     "bytes": 96641
+     "bytes": 96437
     },
     {
      "id": "1CO",
      "name": "1 Corinzi",
      "chapters": 16,
-     "bytes": 94648
+     "bytes": 95317
     },
     {
      "id": "2CO",
      "name": "2 Corinzi",
      "chapters": 13,
-     "bytes": 73925
+     "bytes": 73833
     },
     {
      "id": "GAL",
@@ -720,112 +720,112 @@
      "id": "EPH",
      "name": "Efesini",
      "chapters": 6,
-     "bytes": 44405
+     "bytes": 44287
     },
     {
      "id": "PHP",
      "name": "Filippesi",
      "chapters": 4,
-     "bytes": 33639
+     "bytes": 33530
     },
     {
      "id": "COL",
      "name": "Colossesi",
      "chapters": 4,
-     "bytes": 31793
+     "bytes": 31683
     },
     {
      "id": "1TH",
      "name": "1 Tessalonicesi",
      "chapters": 5,
-     "bytes": 29425
+     "bytes": 29372
     },
     {
      "id": "2TH",
      "name": "2 Tessalonicesi",
      "chapters": 3,
-     "bytes": 18652
+     "bytes": 18588
     },
     {
      "id": "1TI",
      "name": "1 Timoteo",
      "chapters": 6,
-     "bytes": 38554
+     "bytes": 38540
     },
     {
      "id": "2TI",
      "name": "2 Timoteo",
      "chapters": 4,
-     "bytes": 31331
+     "bytes": 31236
     },
     {
      "id": "TIT",
      "name": "Tito",
      "chapters": 3,
-     "bytes": 19281
+     "bytes": 19259
     },
     {
      "id": "PHM",
      "name": "Filemone",
      "chapters": 1,
-     "bytes": 10091
+     "bytes": 9956
     },
     {
      "id": "HEB",
      "name": "Ebrei",
      "chapters": 13,
-     "bytes": 84436
+     "bytes": 84299
     },
     {
      "id": "JAS",
      "name": "Giacomo",
      "chapters": 5,
-     "bytes": 38868
+     "bytes": 39018
     },
     {
      "id": "1PE",
      "name": "1 Pietro",
      "chapters": 5,
-     "bytes": 39397
+     "bytes": 39464
     },
     {
      "id": "2PE",
      "name": "2 Pietro",
      "chapters": 3,
-     "bytes": 29325
+     "bytes": 29065
     },
     {
      "id": "1JN",
      "name": "1 Giovanni",
      "chapters": 5,
-     "bytes": 23228
+     "bytes": 23590
     },
     {
      "id": "2JN",
      "name": "2 Giovanni",
      "chapters": 1,
-     "bytes": 7040
+     "bytes": 6967
     },
     {
      "id": "3JN",
      "name": "3 Giovanni",
      "chapters": 1,
-     "bytes": 8050
+     "bytes": 8042
     },
     {
      "id": "JUD",
      "name": "Giuda",
      "chapters": 1,
-     "bytes": 15785
+     "bytes": 15835
     },
     {
      "id": "REV",
      "name": "Apocalisse",
      "chapters": 22,
-     "bytes": 100223
+     "bytes": 100577
     }
    ],
-   "bytes": 6889833,
+   "bytes": 6898750,
    "enriched": [
     "JHN"
    ]
