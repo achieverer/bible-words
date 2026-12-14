@@ -1,4 +1,5 @@
 import { renderChapter, expandWords, esc } from './render.js';
+import * as Listen from './listen.js';
 import { LS, voiceFor, speak, Saved, STORAGE_OFF, isDue, reviewPanel, askAI, AI_SITES, backup, restore } from './study.js';
 
 const $ = id => document.getElementById(id);
@@ -60,6 +61,7 @@ function go(ver, book, ch, replace) {
 function remember() { LS.set('pos:' + state.lang, { ver: state.ver, book: state.book, ch: state.ch }); LS.set('lang', state.lang); }
 
 async function show() {
+  if (!Listen.isContinuing()) Listen.stop();
   closeSheet();
   const ver = verInfo(state.ver);
   const bookMeta = ver && ver.books.find(b => b.id === state.book);
@@ -100,6 +102,8 @@ async function show() {
   next.querySelector('span').textContent = i < keys.length - 1 ? keys[i + 1] : '';
   prev.onclick = () => go(state.ver, state.book, keys[i - 1]);
   next.onclick = () => go(state.ver, state.book, keys[i + 1]);
+  listenUI();
+  Listen.chapterShown();
   if (pendingVerse) { const n = parseInt(pendingVerse, 10); const el = [...reader.querySelectorAll('.v')].find(x => { const [a, z] = x.dataset.v.split('-').map(Number); return n >= a && n <= (z || a); }); pendingVerse = null; if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); return; } }
   window.scrollTo(0, 0);
 }
@@ -241,7 +245,7 @@ function showWord(el) {
     `<button id="aiW">Ask AI</button>`]);
   openSheet(html);
   keepVisible(el);
-  if ($('sayW')) $('sayW').onclick = () => speak(h.r && lang !== 'ja' ? h.r : surface, lang);
+  if ($('sayW')) $('sayW').onclick = () => Listen.pause() || speak(h.r && lang !== 'ja' ? h.r : surface, lang);
   $('aiW').onclick = () => askAI(aiPromptFor(v, surface, h, ctxM), toast);
   $('saveW').onclick = async e => {
     const b = e.currentTarget;
@@ -280,10 +284,11 @@ async function showVerse(v, el) {
     const lang = verInfo(current.ver).language;
     openSheet(`<div class="vref">${esc(b.name)} ${esc(state.ch)}:${esc(v)} · ${esc(enInfo.shortName)}</div>`
       + (t ? `<p class="vtext">${esc(t)}</p>` : `<p class="none">No matching verse in the ${esc(enInfo.name)} (verse numbering differs here).</p>`)
-      + actionRow([voiceFor(lang) && `<button id="sayV">🔊 Listen</button>`, `<button id="aiV">Ask AI</button>`])
+      + actionRow([Listen.canListen(lang) && `<button id="sayV">🔊 This verse</button>`, Listen.canListen(lang) && `<button id="playV">▶ Play from here</button>`, `<button id="aiV">Ask AI</button>`])
       + `<div id="ctx"></div>`);
     keepVisible(pieces[pieces.length - 1] || el);
-    if ($('sayV')) $('sayV').onclick = () => speak(verseText(v), lang);
+    if ($('sayV')) $('sayV').onclick = () => Listen.playFrom(v, 'verse');
+    if ($('playV')) $('playV').onclick = () => { closeSheet(); Listen.playFrom(v); };
     $('aiV').onclick = () => askAI(aiPromptFor(v), toast);
     showContext(v, el);
   } catch {
@@ -452,6 +457,35 @@ async function keepWhatWasLoaded() {
     .filter(u => u.startsWith(location.origin) && u.includes('/data/')));
   for (const u of urls) if (!(await c.match(u))) { const r = await fetch(u); if (r.ok) await c.put(u, r); }
 }
+
+// ---------- Listen (read aloud) ----------
+const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
+function listenUI() {
+  const lang = INDEX && state.ver ? verInfo(state.ver).language : null;
+  const active = Listen.isActive();
+  $('listenBtn').hidden = active || !lang || !Listen.canListen(lang);
+  $('player').hidden = !active;
+  $('chapnav').classList.toggle('listening', active);
+  const p = Listen.playing();
+  $('plPlay').innerHTML = p ? ICON_PAUSE : ICON_PLAY;
+  $('plPlay').setAttribute('aria-label', p ? 'Pause' : 'Play');
+  $('plRate').textContent = Listen.rateLabel();
+}
+Listen.setup({
+  get: () => {
+    const ch = current && current.book.chapters[state.ch];
+    return ch && { verses: ch.verses, words: current.words && current.words.v[state.ch], lang: verInfo(current.ver).language };
+  },
+  next: () => { const btn = $('nextBtn'); if (btn.disabled) return false; btn.click(); return true; },
+  onState: listenUI,
+});
+$('listenBtn').onclick = () => { const top = topVerse(); Listen.playFrom(top && top !== '1' ? top : current.book.chapters[state.ch].verses[0].v); };
+$('plPlay').onclick = () => Listen.toggle();
+$('plPrev').onclick = () => Listen.skip(-1);
+$('plNext').onclick = () => Listen.skip(1);
+$('plRate').onclick = () => Listen.cycleRate();
+$('plStop').onclick = () => Listen.stop();
 
 // ---------- start ----------
 async function start() {

@@ -30,6 +30,7 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="modulepreload" href="js/render.js">
 <link rel="modulepreload" href="js/study.js">
+<link rel="modulepreload" href="js/listen.js">
 </head>
 <body>
 <header class="bar">
@@ -45,6 +46,14 @@
 
 <nav class="chapnav" id="chapnav">
   <button id="prevBtn" aria-label="Previous chapter">‹ <span></span></button>
+  <button id="listenBtn" class="listen" hidden aria-label="Listen to this chapter"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg> Listen</button>
+  <div id="player" class="player" hidden>
+    <button id="plStop" aria-label="Stop listening"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    <button id="plPrev" aria-label="Previous verse"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 5v14M19 5v14L8 12z" stroke="currentColor" stroke-width="2" fill="currentColor" stroke-linejoin="round"/></svg></button>
+    <button id="plPlay" class="play" aria-label="Pause"></button>
+    <button id="plNext" aria-label="Next verse"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M18 5v14M5 5v14l11-7z" stroke="currentColor" stroke-width="2" fill="currentColor" stroke-linejoin="round"/></svg></button>
+    <button id="plRate" class="rate" aria-label="Reading speed">Normal</button>
+  </div>
   <button id="nextBtn" aria-label="Next chapter"><span></span> ›</button>
 </nav>
 

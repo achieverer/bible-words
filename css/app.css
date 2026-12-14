@@ -166,3 +166,18 @@ body.nofuri .reader rt { display: none; }
 
 /* Speed on older phones: only lay out the paragraphs that are on screen (long chapters like Psalm 119). */
 .reader p { content-visibility: auto; contain-intrinsic-size: auto 2.6em; }
+
+/* Listen player (in the bottom bar) */
+.chapnav { align-items: center; }
+.chapnav button.listen { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 650; background: var(--accent-soft); }
+.chapnav button.listen svg { width: 16px; height: 16px; }
+.chapnav.listening #prevBtn, .chapnav.listening #nextBtn, .chapnav.listening #listenBtn { display: none; }
+.chapnav.listening { justify-content: center; }
+.player { display: flex; align-items: center; gap: 6px; }
+.player button { min-width: 48px; min-height: 48px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink); }
+.player button.play { width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--paper); }
+.player button.play svg { width: 26px; height: 26px; }
+.player button.rate { font-size: 14px; font-weight: 650; color: var(--accent); min-width: 72px; border: 1px solid var(--line); border-radius: 10px; min-height: 40px; }
+.player #plStop { color: var(--muted); }
+.v.reading { background: color-mix(in srgb, var(--hl) 38%, transparent); border-radius: 4px; }
+.w.spoken { background: var(--hl); box-shadow: 0 0 0 2px var(--hl); }
