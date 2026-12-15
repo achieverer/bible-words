@@ -3,7 +3,7 @@
 // positions — the word being spoken. Play / pause / previous / next verse / speed.
 // The Bible text is only read from the data; nothing on the page is changed
 // except highlight classes on existing elements.
-import { LS, voiceFor } from './study.js';
+import { LS, voiceFor, forVoice } from './study.js';
 
 const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
 const RATES = [[0.7, 'Slow'], [0.85, 'Normal'], [1, 'Fast']];
@@ -75,13 +75,14 @@ function speakAt(i, off) {
   markVerse(verse.v);
   const text = verse.t.slice(off);
   if (!text.trim()) return afterVerse(my);
+  const said = forVoice(text, c.lang);   // same text, except Tagalog respellings for a Spanish voice
   const go = () => {
     if (my !== gen) return;
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(said.text);
     u.voice = voice; u.lang = voice.lang; u.rate = rate;
     u.onboundary = e => {
       if (my !== gen || (e.name && e.name !== 'word')) return;
-      st.mark = off + e.charIndex;
+      st.mark = off + (said.back ? said.back[Math.min(e.charIndex, said.back.length - 1)] : e.charIndex);
       markWord(verse, c.words && c.words[verse.v], st.mark);
     };
     u.onend = () => afterVerse(my);

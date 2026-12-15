@@ -12,16 +12,49 @@ let voices = [];
 const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
 function loadVoices() { try { voices = synth ? synth.getVoices() : []; } catch { voices = []; } }
 if (synth) { loadVoices(); try { synth.addEventListener('voiceschanged', loadVoices); } catch { synth.onvoiceschanged = loadVoices; } }
-export function voiceFor(lang) {
-  const pre = VOICE_PREFIX[lang] || [lang];
+function findVoice(pre, order = []) {
   const vs = voices.filter(v => pre.some(p => v.lang.toLowerCase().replace('_', '-').startsWith(p)));
+  for (const want of order) {
+    const m = vs.filter(x => x.lang.toLowerCase().replace('_', '-') === want);
+    const v = m.find(x => /paulina/i.test(x.name)) || m.find(x => x.localService) || m[0];   // Paulina: the voice in the sample you heard
+    if (v) return v;
+  }
   return vs.find(v => v.localService) || vs[0] || null;
+}
+// A real voice for the language; for Tagalog, if there is none and the setting is on,
+// a Spanish voice as an approximation (Mexican Spanish first: closest vowels and rhythm).
+export const hasRealVoice = lang => !!findVoice(VOICE_PREFIX[lang] || [lang]);
+export const approxVoice = lang => lang === 'tl' && !hasRealVoice('tl') && LS.get('tlSpanish', false) && !!findVoice(['es'], ['es-mx', 'es-us']);
+export const spanishAvailable = () => !!findVoice(['es']);
+export function voiceFor(lang) {
+  const real = findVoice(VOICE_PREFIX[lang] || [lang]);
+  if (real || lang !== 'tl' || !LS.get('tlSpanish', false)) return real;
+  return findVoice(['es'], ['es-mx', 'es-us']);
+}
+// What the voice is given. The page text is never changed: only for the Spanish voice
+// reading Tagalog, two words Spanish reads wrongly are respelled the way Tagalog says them
+// (ng → "nang", mga → "manga"). back[i] maps a position in the spoken text to the original.
+const TL_FIX = /(^|[^\p{L}])(mga|ng)(?=$|[^\p{L}])/giu;
+export function forVoice(text, lang) {
+  if (!approxVoice(lang)) return { text, back: null };
+  let out = '', back = [], last = 0;
+  const copy = (a, b) => { for (let k = a; k < b; k++) { back.push(k); out += text[k]; } };
+  for (const m of text.matchAll(TL_FIX)) {
+    const w0 = m.index + m[1].length, w = m[2];
+    copy(last, w0);
+    const lower = w.toLowerCase(), rep = lower === 'mga' ? 'manga' : 'nang';
+    const say = w[0] === w[0].toUpperCase() ? rep[0].toUpperCase() + rep.slice(1) : rep;
+    for (const ch of say) { back.push(w0); out += ch; }
+    last = w0 + w.length;
+  }
+  copy(last, text.length); back.push(text.length);
+  return { text: out, back };
 }
 export function speak(text, lang) {
   const v = voiceFor(lang);
   if (!v) return false;
   synth.cancel();
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(forVoice(text, lang).text);
   u.voice = v; u.lang = v.lang; u.rate = 0.85;
   synth.speak(u);
   return true;
@@ -134,7 +167,7 @@ export function askAI(prompt, toast) {
 }
 
 // ---------- backup / restore ----------
-const KEEP = /^(pos:|lang$|furigana$|showEn$|ai$)/;
+const KEEP = /^(pos:|lang$|furigana$|showEn$|ai$|rate$|tlSpanish$)/;
 export async function backup(toast) {
   let saved = [];
   try { saved = await Saved.all(); } catch { /* storage off: settings only */ }

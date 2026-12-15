@@ -1,6 +1,6 @@
 import { renderChapter, expandWords, esc } from './render.js';
 import * as Listen from './listen.js';
-import { LS, voiceFor, speak, Saved, STORAGE_OFF, isDue, reviewPanel, askAI, AI_SITES, backup, restore } from './study.js';
+import { LS, voiceFor, speak, approxVoice, hasRealVoice, spanishAvailable, Saved, STORAGE_OFF, isDue, reviewPanel, askAI, AI_SITES, backup, restore } from './study.js';
 
 const $ = id => document.getElementById(id);
 const reader = $('reader'), sheet = $('sheet'), sheetBody = $('sheetBody');
@@ -245,7 +245,7 @@ function showWord(el) {
     `<button id="aiW">Ask AI</button>`]);
   openSheet(html);
   keepVisible(el);
-  if ($('sayW')) $('sayW').onclick = () => Listen.pause() || speak(h.r && lang !== 'ja' ? h.r : surface, lang);
+  if ($('sayW')) $('sayW').onclick = () => (approxNote(), Listen.pause()) || speak(h.r && lang !== 'ja' ? h.r : surface, lang);
   $('aiW').onclick = () => askAI(aiPromptFor(v, surface, h, ctxM), toast);
   $('saveW').onclick = async e => {
     const b = e.currentTarget;
@@ -287,8 +287,8 @@ async function showVerse(v, el) {
       + actionRow([Listen.canListen(lang) && `<button id="sayV">🔊 This verse</button>`, Listen.canListen(lang) && `<button id="playV">▶ Play from here</button>`, `<button id="aiV">Ask AI</button>`])
       + `<div id="ctx"></div>`);
     keepVisible(pieces[pieces.length - 1] || el);
-    if ($('sayV')) $('sayV').onclick = () => Listen.playFrom(v, 'verse');
-    if ($('playV')) $('playV').onclick = () => { closeSheet(); Listen.playFrom(v); };
+    if ($('sayV')) $('sayV').onclick = () => { approxNote(); Listen.playFrom(v, 'verse'); };
+    if ($('playV')) $('playV').onclick = () => { closeSheet(); approxNote(); Listen.playFrom(v); };
     $('aiV').onclick = () => askAI(aiPromptFor(v), toast);
     showContext(v, el);
   } catch {
@@ -388,6 +388,8 @@ async function menu() {
       <button class="switch" id="enSw" role="switch" aria-checked="${settings.showEn}" aria-label="English under each verse"></button></div>
     <div class="row"><span class="grow">Japanese furigana<span class="sub">Small kana readings above kanji</span></span>
       <button class="switch" id="furiSw" role="switch" aria-checked="${settings.furigana}" aria-label="Japanese furigana"></button></div>
+    ${hasRealVoice('tl') || !spanishAvailable() ? '' : `<div class="row"><span class="grow">Spanish voice for Tagalog<span class="sub">This device has no Tagalog voice. A Spanish voice reads it instead — approximate: stress and glottal stops can be wrong.</span></span>
+      <button class="switch" id="tlEsSw" role="switch" aria-checked="${LS.get('tlSpanish', false)}" aria-label="Spanish voice for Tagalog"></button></div>`}
     <div class="row"><span class="grow">“Ask AI” opens<span class="sub">The question is copied; paste it there</span></span>
       <div class="seg" id="aiSeg">${Object.entries(AI_SITES).map(([k, x]) => `<button data-ai="${k}" aria-pressed="${k === ai}">${x.name}</button>`).join('')}</div></div>`
     + `
@@ -411,6 +413,7 @@ async function menu() {
     try { const n = await restore(f); toast(`Restored — ${n} word${n === 1 ? '' : 's'} added or updated`, 3500); setTimeout(() => location.reload(), 1200); }
     catch (err) { toast(err.message.length < 120 ? err.message : 'That file couldn’t be read.', 4000); }
   };
+  if ($('tlEsSw')) $('tlEsSw').onclick = e => { const on = !LS.get('tlSpanish', false); LS.set('tlSpanish', on); e.currentTarget.setAttribute('aria-checked', on); if (!on) Listen.stop(); listenUI(); };
   $('furiSw').onclick = e => { settings.furigana = !settings.furigana; LS.set('furigana', settings.furigana); e.currentTarget.setAttribute('aria-checked', settings.furigana); document.body.classList.toggle('nofuri', !settings.furigana); };
   $('aboutLink').onclick = about;
   const msg = t => { const m = $('dlMsg'); if (m) m.textContent = t; };
@@ -480,7 +483,8 @@ Listen.setup({
   next: () => { const btn = $('nextBtn'); if (btn.disabled) return false; btn.click(); return true; },
   onState: listenUI,
 });
-$('listenBtn').onclick = () => { const top = topVerse(); Listen.playFrom(top && top !== '1' ? top : current.book.chapters[state.ch].verses[0].v); };
+const approxNote = () => { if (approxVoice(verInfo(state.ver).language)) toast('Spanish voice — approximate Tagalog', 2200); };
+$('listenBtn').onclick = () => { approxNote(); const top = topVerse(); Listen.playFrom(top && top !== '1' ? top : current.book.chapters[state.ch].verses[0].v); };
 $('plPlay').onclick = () => Listen.toggle();
 $('plPrev').onclick = () => Listen.skip(-1);
 $('plNext').onclick = () => Listen.skip(1);
