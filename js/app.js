@@ -278,7 +278,7 @@ const ICON = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
   ai: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor"/></svg>',
 };
-// Tap a verse number: its Italian and English slide open underneath (Italian is skipped when reading Italian).
+// Tap a verse number: its Italian or English (chosen in Settings) slides open underneath (English when reading Italian).
 // Added beside the Bible text, never into it. Tap the number again to close.
 function closeVerse(v) {
   const s = CSS.escape(v);
@@ -297,7 +297,9 @@ async function showVerse(v, el) {
   box.innerHTML = '<span class="vxl none">Loading…</span>';
   (pieces[pieces.length - 1] || el).after(box);
   const here = document.title;
-  const others = [lang !== 'it' && INDEX.defaults.it, refVersion()].filter(id => id && verInfo(id));
+  // one translation: Italian or English (Settings); reading Italian always shows English
+  const wantIt = lang !== 'it' && LS.get('vxLang', 'it') === 'it' && INDEX.defaults.it && verInfo(INDEX.defaults.it);
+  const others = [wantIt ? INDEX.defaults.it : refVersion()];
   const lines = await Promise.all(others.map(async id => { try { return [id, enFor(await loadBook(id, state.book), state.ch, v)]; } catch { return [id, null]; } }));
   if (document.title !== here || !box.isConnected) return;
   box.innerHTML = lines.map(([id, t]) => { const L = verInfo(id).language; return t
@@ -401,8 +403,10 @@ async function menu() {
     <h3>Study</h3>
     <div class="row"><span class="grow">Saved words<span class="sub">${savedN} saved · ${dueN} to review now</span></span><button class="act" id="revBtn">Review</button></div>
     <h3>Reading</h3>
-    <div class="row"><span class="grow">Highlight frequent words<span class="sub">The 100 most-used words in this language’s Bible (little grammar words left out). Tap a verse number for Italian and English.</span></span>
+    <div class="row"><span class="grow">Highlight frequent words<span class="sub">The 100 most-used words in this language’s Bible (little grammar words left out).</span></span>
       <button class="switch" id="fqSw" role="switch" aria-checked="${settings.freq}" aria-label="Highlight frequent words"></button></div>
+    <div class="row"><span class="grow">Verse translation<span class="sub">Shown when you tap a verse number. When you read Italian, it’s English.</span></span>
+      <div class="seg" id="vxSeg">${[['it', 'Italiano'], ['en', 'English']].map(([k, n]) => `<button data-x="${k}" aria-pressed="${k === LS.get('vxLang', 'it')}">${n}</button>`).join('')}</div></div>
     <div class="row"><span class="grow">Japanese furigana<span class="sub">Small kana readings above kanji</span></span>
       <button class="switch" id="furiSw" role="switch" aria-checked="${settings.furigana}" aria-label="Japanese furigana"></button></div>
     ${hasRealVoice('tl') || !spanishAvailable() ? '' : `<div class="row"><span class="grow">Spanish voice for Tagalog<span class="sub">This device has no Tagalog voice. A Spanish voice reads it instead — approximate: stress and glottal stops can be wrong.${LS.get('tlSpanish', true) && voiceFor('tl') ? ` Voice: ${esc(voiceFor('tl').name)} (${esc(voiceFor('tl').lang)}).` : ''}</span></span>
@@ -422,6 +426,7 @@ async function menu() {
     <button class="linkbtn" id="aboutLink">About these texts and dictionaries ›</button>`);
   $('revBtn').onclick = () => reviewPanel(openPanel, $);
   $('fqSw').onclick = e => { settings.freq = !settings.freq; LS.set('freq', settings.freq); e.currentTarget.setAttribute('aria-checked', settings.freq); document.body.classList.toggle('nofq', !settings.freq); };
+  $('vxSeg').onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; LS.set('vxLang', b.dataset.x); $('vxSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); reader.querySelectorAll('.vx').forEach(x => closeVerse(x.dataset.v)); };
   $('aiSeg').onclick = e => { const b = e.target.closest('[data-ai]'); if (!b) return; LS.set('ai', b.dataset.ai); $('aiSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
   $('bkBtn').onclick = () => backup(toast);
   $('rsBtn').onclick = () => $('rsFile').click();

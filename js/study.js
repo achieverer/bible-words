@@ -172,7 +172,7 @@ export function askAI(prompt, toast) {
 }
 
 // ---------- backup / restore ----------
-const KEEP = /^(pos:|lang$|furigana$|showEn$|freq$|ai$|rate$|tlSpanish$)/;
+const KEEP = /^(pos:|lang$|furigana$|showEn$|freq$|vxLang$|ai$|rate$|tlSpanish$)/;
 export async function backup(toast) {
   let saved = [];
   try { saved = await Saved.all(); } catch { /* storage off: settings only */ }
