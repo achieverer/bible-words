@@ -476,6 +476,7 @@ function listenUI() {
   $('plRate').textContent = Listen.rateLabel();
 }
 Listen.setup({
+  silent: () => toast('No sound? Turn off Silent mode (the switch or Action button on the side of the iPhone) and turn the volume up, then try again.', 6000),
   get: () => {
     const ch = current && current.book.chapters[state.ch];
     return ch && { verses: ch.verses, words: current.words && current.words.v[state.ch], lang: verInfo(current.ver).language };

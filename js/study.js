@@ -27,6 +27,7 @@ export const hasRealVoice = lang => !!findVoice(VOICE_PREFIX[lang] || [lang]);
 export const approxVoice = lang => lang === 'tl' && !hasRealVoice('tl') && LS.get('tlSpanish', false) && !!findVoice(['es'], ['es-mx', 'es-us']);
 export const spanishAvailable = () => !!findVoice(['es']);
 export function voiceFor(lang) {
+  loadVoices();   // fresh list each time: Home Screen apps on iOS can hold a stale one
   const real = findVoice(VOICE_PREFIX[lang] || [lang]);
   if (real || lang !== 'tl' || !LS.get('tlSpanish', false)) return real;
   return findVoice(['es'], ['es-mx', 'es-us']);
@@ -53,7 +54,8 @@ export function forVoice(text, lang) {
 export function speak(text, lang) {
   const v = voiceFor(lang);
   if (!v) return false;
-  synth.cancel();
+  if (synth.speaking || synth.pending) synth.cancel();
+  if (synth.paused) synth.resume();
   const u = new SpeechSynthesisUtterance(forVoice(text, lang).text);
   u.voice = v; u.lang = v.lang; u.rate = 0.85;
   synth.speak(u);

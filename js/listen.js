@@ -82,15 +82,23 @@ function speakAt(i, off) {
     u.voice = voice; u.lang = voice.lang; u.rate = rate;
     u.onboundary = e => {
       if (my !== gen || (e.name && e.name !== 'word')) return;
+      st.started = true;
       st.mark = off + (said.back ? said.back[Math.min(e.charIndex, said.back.length - 1)] : e.charIndex);
       markWord(verse, c.words && c.words[verse.v], st.mark);
     };
+    u.onstart = () => { st && (st.started = true); };
     u.onend = () => afterVerse(my);
-    u.onerror = e => { if (my === gen && e.error !== 'interrupted' && e.error !== 'canceled') finish(); };
+    u.onerror = e => { if (my === gen && e.error !== 'interrupted' && e.error !== 'canceled') { finish(); opts.silent && opts.silent(); } };
     utter = u;   // keep a reference: some browsers drop events of collected utterances
     synth.speak(u);
+    // if the voice never starts, say so instead of sitting there silently
+    setTimeout(() => { if (my === gen && st && st.playing && !st.started) { stop(); opts.silent && opts.silent(); } }, 2500);
   };
-  if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(go, 80); } else go();
+  // iOS only lets speech start inside the tap itself, so never wait before speaking:
+  // stop whatever is playing and start the new verse at once.
+  if (synth.speaking || synth.pending) synth.cancel();
+  if (synth.paused) synth.resume();
+  go();
   keepAwake(true);
   opts.onState();
 }
