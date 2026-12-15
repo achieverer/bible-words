@@ -221,3 +221,51 @@ body.nofuri .reader rt { display: none; }
 .page.still, .reader h1.still { animation: none; }
 .acts button.say { padding: 0 14px; }
 .acts button.say svg { width: 20px; height: 20px; }
+
+/* ---------- depth: soft background light, layered shadows, frosting ---------- */
+:root {
+  --fq-ink: #2c4627; --glow: rgba(118, 168, 104, .62); --glow2: rgba(118, 168, 104, .5);
+  --sh-card: 0 1px 1px rgba(26, 26, 25, .04), 0 6px 14px rgba(26, 26, 25, .05), 0 22px 44px -14px rgba(26, 26, 25, .16);
+  --sh-btn: 0 1px 2px rgba(26, 26, 25, .08), 0 4px 10px rgba(26, 26, 25, .06);
+  --sh-float: 0 2px 4px rgba(0, 0, 0, .08), 0 14px 30px rgba(0, 0, 0, .2), 0 34px 60px -22px rgba(0, 0, 0, .3);
+  --rim: inset 0 1px 0 rgba(255, 255, 255, .85);
+  --frost: rgba(255, 255, 255, .62); --pill-glass: rgba(26, 26, 25, .84);
+  --bg-light1: #e3ede0; --bg-light2: #f1e9dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fq-ink: #dcebd5; --glow: rgba(150, 196, 136, .55); --glow2: rgba(150, 196, 136, .4);
+    --sh-card: 0 1px 1px rgba(0, 0, 0, .3), 0 8px 18px rgba(0, 0, 0, .3), 0 26px 50px -16px rgba(0, 0, 0, .6);
+    --sh-btn: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 10px rgba(0, 0, 0, .25);
+    --rim: inset 0 1px 0 rgba(255, 255, 255, .06);
+    --frost: rgba(44, 44, 41, .6); --pill-glass: rgba(237, 235, 230, .86);
+    --bg-light1: #1b2419; --bg-light2: #221e17;
+  }
+}
+html { background: radial-gradient(900px 520px at 0% -8%, var(--bg-light1), transparent 62%),
+  radial-gradient(800px 480px at 105% 6%, var(--bg-light2), transparent 58%), var(--bg); background-attachment: fixed; }
+body { background: transparent; }
+.bar { box-shadow: 0 1px 0 rgba(127, 127, 127, .1); }
+.panel { background: radial-gradient(900px 520px at 0% -8%, var(--bg-light1), transparent 62%), var(--bg); }
+.page { box-shadow: var(--rim), var(--sh-card); }
+.ref, #menuBtn, #panelBack { background: var(--frost); box-shadow: var(--rim), var(--sh-btn); }
+.langs { background: var(--frost); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .07), var(--rim); }
+.langs button[aria-selected="true"] { box-shadow: 0 2px 8px rgba(0, 0, 0, .22); }
+.chapnav { background: var(--pill-glass); backdrop-filter: saturate(1.5) blur(18px); -webkit-backdrop-filter: saturate(1.5) blur(18px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), var(--sh-float); }
+.chapnav button.listen .dot, .player button.play { box-shadow: 0 2px 8px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .6); }
+.sheet { box-shadow: var(--rim), 0 -2px 6px rgba(0, 0, 0, .05), 0 -18px 50px rgba(0, 0, 0, .16); }
+.vx { background: color-mix(in srgb, var(--bg) 82%, transparent); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .05), inset 0 0 0 1px rgba(127, 127, 127, .06); }
+.vxa button, .acts button { box-shadow: var(--rim), var(--sh-btn); }
+.acts button { background: var(--paper); }
+.acts button.on { box-shadow: var(--sh-btn); }
+.row, .lic, .card, .booklist, .grid button { box-shadow: var(--rim), var(--sh-card); }
+.grid button.cur, .row button.act { box-shadow: 0 3px 10px rgba(0, 0, 0, .2); }
+.brk, .inctx { box-shadow: inset 0 0 0 1px rgba(118, 168, 104, .12); }
+.toast { background: var(--pill-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+
+/* frequent words: a soft glow that follows the letters, instead of a block */
+.w.fq { background: none; box-shadow: none; color: var(--fq-ink); text-shadow: 0 0 .7em var(--glow), 0 0 .28em var(--glow2), 0 0 1px var(--glow2); }
+body.nofq .w.fq { color: inherit; text-shadow: none; }
+.w.fq.on { background: var(--sel); box-shadow: 0 0 0 2px var(--sel); text-shadow: none; }
+.w.fq rt { text-shadow: none; }
