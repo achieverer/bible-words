@@ -1,11 +1,12 @@
 // Offline support. The app shell is cached on install; Bible data is cached
 // the first time it is opened (so any chapter you've read works offline).
-const VERSION = 'v14';
+const VERSION = 'v15';
 const SHELL = `shell-${VERSION}`, DATA = 'data-v1';
 const SHELL_FILES = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/render.js', 'js/study.js', 'js/listen.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES.map(u => new Request(u, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));   // cache: reload skips the browser's 10-minute cache
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('shell-') && k !== SHELL).map(k => caches.delete(k))))
@@ -29,8 +30,9 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
-  // app shell: network first (so updates arrive), cache when offline
-  e.respondWith(fetch(e.request).then(r => {
+  // app shell: network first (so updates arrive), cache when offline.
+  // no-cache: always ask the server whether the file changed (GitHub Pages lets browsers keep files 10 minutes)
+  e.respondWith(fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }).then(r => {
     if (r.ok) caches.open(SHELL).then(c => c.put(e.request, r.clone()));
     return r;
   }).catch(() => caches.match(e.request).then(r => r || caches.match('index.html'))));

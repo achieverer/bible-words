@@ -423,7 +423,9 @@ async function menu() {
     <p class="small">Saves your words, review progress, reading places and settings to a file — use it to move to another phone or iPad.</p>
     <div class="row"><button class="act" id="bkBtn">Back up</button><button class="act ghost" id="rsBtn">Restore…</button><input type="file" id="rsFile" accept="application/json,.json" hidden></div>
     <h3>About</h3>
-    <button class="linkbtn" id="aboutLink">About these texts and dictionaries ›</button>`);
+    <button class="linkbtn" id="aboutLink">About these texts and dictionaries ›</button>
+    <p class="small" id="appVer"></p>`);
+  if ('caches' in window) caches.keys().then(k => { const v = k.find(n => n.startsWith('shell-')); if (v && $('appVer')) $('appVer').textContent = 'App version ' + v.slice(6); }).catch(() => {});
   $('revBtn').onclick = () => reviewPanel(openPanel, $);
   $('fqSw').onclick = e => { settings.freq = !settings.freq; LS.set('freq', settings.freq); e.currentTarget.setAttribute('aria-checked', settings.freq); document.body.classList.toggle('nofq', !settings.freq); };
   $('vxSeg').onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; LS.set('vxLang', b.dataset.x); $('vxSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); reader.querySelectorAll('.vx').forEach(x => closeVerse(x.dataset.v)); };
@@ -529,6 +531,11 @@ async function start() {
     const book = pos && v.books.some(b => b.id === pos.book) ? pos.book : v.books[0].id;
     go(ver, book, pos && pos.book === book ? pos.ch : '1', true);
   } else show();
+  // when an update has just been installed, reload once so the new look shows right away (not while listening)
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+    let done = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!done && !Listen.isActive()) { done = true; location.reload(); } });
+  }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(keepWhatWasLoaded).catch(() => {});
 }
 start();
