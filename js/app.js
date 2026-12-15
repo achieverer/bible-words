@@ -388,8 +388,8 @@ async function menu() {
       <button class="switch" id="enSw" role="switch" aria-checked="${settings.showEn}" aria-label="English under each verse"></button></div>
     <div class="row"><span class="grow">Japanese furigana<span class="sub">Small kana readings above kanji</span></span>
       <button class="switch" id="furiSw" role="switch" aria-checked="${settings.furigana}" aria-label="Japanese furigana"></button></div>
-    ${hasRealVoice('tl') || !spanishAvailable() ? '' : `<div class="row"><span class="grow">Spanish voice for Tagalog<span class="sub">This device has no Tagalog voice. A Spanish voice reads it instead — approximate: stress and glottal stops can be wrong.</span></span>
-      <button class="switch" id="tlEsSw" role="switch" aria-checked="${LS.get('tlSpanish', false)}" aria-label="Spanish voice for Tagalog"></button></div>`}
+    ${hasRealVoice('tl') || !spanishAvailable() ? '' : `<div class="row"><span class="grow">Spanish voice for Tagalog<span class="sub">This device has no Tagalog voice. A Spanish voice reads it instead — approximate: stress and glottal stops can be wrong.${LS.get('tlSpanish', true) && voiceFor('tl') ? ` Voice: ${esc(voiceFor('tl').name)} (${esc(voiceFor('tl').lang)}).` : ''}</span></span>
+      <button class="switch" id="tlEsSw" role="switch" aria-checked="${LS.get('tlSpanish', true)}" aria-label="Spanish voice for Tagalog"></button></div>`}
     <div class="row"><span class="grow">“Ask AI” opens<span class="sub">The question is copied; paste it there</span></span>
       <div class="seg" id="aiSeg">${Object.entries(AI_SITES).map(([k, x]) => `<button data-ai="${k}" aria-pressed="${k === ai}">${x.name}</button>`).join('')}</div></div>`
     + `
@@ -413,7 +413,7 @@ async function menu() {
     try { const n = await restore(f); toast(`Restored — ${n} word${n === 1 ? '' : 's'} added or updated`, 3500); setTimeout(() => location.reload(), 1200); }
     catch (err) { toast(err.message.length < 120 ? err.message : 'That file couldn’t be read.', 4000); }
   };
-  if ($('tlEsSw')) $('tlEsSw').onclick = e => { const on = !LS.get('tlSpanish', false); LS.set('tlSpanish', on); e.currentTarget.setAttribute('aria-checked', on); if (!on) Listen.stop(); listenUI(); };
+  if ($('tlEsSw')) $('tlEsSw').onclick = e => { const on = !LS.get('tlSpanish', true); LS.set('tlSpanish', on); e.currentTarget.setAttribute('aria-checked', on); if (!on) Listen.stop(); listenUI(); };
   $('furiSw').onclick = e => { settings.furigana = !settings.furigana; LS.set('furigana', settings.furigana); e.currentTarget.setAttribute('aria-checked', settings.furigana); document.body.classList.toggle('nofuri', !settings.furigana); };
   $('aboutLink').onclick = about;
   const msg = t => { const m = $('dlMsg'); if (m) m.textContent = t; };

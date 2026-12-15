@@ -16,20 +16,23 @@ function findVoice(pre, order = []) {
   const vs = voices.filter(v => pre.some(p => v.lang.toLowerCase().replace('_', '-').startsWith(p)));
   for (const want of order) {
     const m = vs.filter(x => x.lang.toLowerCase().replace('_', '-') === want);
-    const v = m.find(x => /paulina/i.test(x.name)) || m.find(x => x.localService) || m[0];   // Paulina: the voice in the sample you heard
+    // iPhones list Enhanced/Premium voices that may not be downloaded (they play nothing): prefer the built-in ones.
+    // Paulina is the voice in the sample you heard.
+    const plain = m.filter(x => !/enhanced|premium|siri/i.test(x.name));
+    const v = plain.find(x => /paulina/i.test(x.name)) || plain.find(x => x.default) || plain.find(x => x.localService) || plain[0] || m[0];
     if (v) return v;
   }
   return vs.find(v => v.localService) || vs[0] || null;
 }
-// A real voice for the language; for Tagalog, if there is none and the setting is on,
+// A real voice for the language; for Tagalog, if there is none and the setting is on (default),
 // a Spanish voice as an approximation (Mexican Spanish first: closest vowels and rhythm).
 export const hasRealVoice = lang => !!findVoice(VOICE_PREFIX[lang] || [lang]);
-export const approxVoice = lang => lang === 'tl' && !hasRealVoice('tl') && LS.get('tlSpanish', false) && !!findVoice(['es'], ['es-mx', 'es-us']);
+export const approxVoice = lang => lang === 'tl' && !hasRealVoice('tl') && LS.get('tlSpanish', true) && !!findVoice(['es'], ['es-mx', 'es-us']);
 export const spanishAvailable = () => !!findVoice(['es']);
 export function voiceFor(lang) {
   loadVoices();   // fresh list each time: Home Screen apps on iOS can hold a stale one
   const real = findVoice(VOICE_PREFIX[lang] || [lang]);
-  if (real || lang !== 'tl' || !LS.get('tlSpanish', false)) return real;
+  if (real || lang !== 'tl' || !LS.get('tlSpanish', true)) return real;
   return findVoice(['es'], ['es-mx', 'es-us']);
 }
 // What the voice is given. The page text is never changed: only for the Spanish voice
