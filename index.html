@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bible Words</title>
 <meta name="description" content="Read Scripture in Tagalog, Italian and Japanese; tap any word for its English meaning.">
-<meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16140f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Bible Words">
@@ -37,7 +37,7 @@
   <button id="refBtn" class="ref" aria-haspopup="dialog">…</button>
   <div class="spacer"></div>
   <div class="langs" id="langs" role="tablist" aria-label="Reading language"></div>
-  <button id="menuBtn" class="icon" aria-label="Settings, offline and about">⚙︎</button>
+  <button id="menuBtn" class="icon" aria-label="Settings, offline and about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
 </header>
 
 <main id="reader" class="reader" aria-live="polite">
@@ -45,8 +45,8 @@
 </main>
 
 <nav class="chapnav" id="chapnav">
-  <button id="prevBtn" aria-label="Previous chapter">‹ <span></span></button>
-  <button id="listenBtn" class="listen" hidden aria-label="Listen to this chapter"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg> Listen</button>
+  <button id="prevBtn" aria-label="Previous chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button>
+  <button id="listenBtn" class="listen" hidden aria-label="Listen to this chapter"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></span>Listen</button>
   <div id="player" class="player" hidden>
     <button id="plStop" aria-label="Stop listening"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <button id="plPrev" aria-label="Previous verse"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 5v14M19 5v14L8 12z" stroke="currentColor" stroke-width="2" fill="currentColor" stroke-linejoin="round"/></svg></button>
@@ -54,12 +54,12 @@
     <button id="plNext" aria-label="Next verse"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M18 5v14M5 5v14l11-7z" stroke="currentColor" stroke-width="2" fill="currentColor" stroke-linejoin="round"/></svg></button>
     <button id="plRate" class="rate" aria-label="Reading speed">Normal</button>
   </div>
-  <button id="nextBtn" aria-label="Next chapter"><span></span> ›</button>
+  <button id="nextBtn" aria-label="Next chapter"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </nav>
 
 <!-- bottom sheet: word help / verse English -->
 <div id="sheet" class="sheet" role="dialog" aria-modal="false" hidden>
-  <button class="close" id="sheetClose" aria-label="Close">×</button>
+  <button class="close" id="sheetClose" aria-label="Close">✕</button>
   <div id="sheetBody"></div>
 </div>
 

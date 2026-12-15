@@ -11,9 +11,10 @@ const books = new Map();    // "ver/BOOK" -> book json
 const wordData = new Map(); // "ver/BOOK" -> words json
 const state = { lang: 'tl', ver: null, book: 'JHN', ch: '1' };
 const LANG_LABEL = { tl: 'TL', it: 'IT', ja: 'JA' };
-const settings = { furigana: LS.get('furigana', true), showEn: LS.get('showEn', false) };   // furigana on, English verses off by default
+const settings = { furigana: LS.get('furigana', true), freq: LS.get('freq', true) };   // furigana on, frequent-word tint on
 const resolved = new Map(); // "ver/BOOK" -> loaded book (for things that must happen inside a tap)
 document.body.classList.toggle('nofuri', !settings.furigana);
+document.body.classList.toggle('nofq', !settings.freq);
 let current = null;         // { book, words }
 
 async function getJSON(url) {
@@ -29,11 +30,22 @@ async function loadBook(ver, b) {
 }
 async function loadWords(ver, b) {
   const k = ver + '/' + b;
-  if (!wordData.has(k)) wordData.set(k, getJSON(`data/${ver}/${b}.words.json`).then(w => {
+  if (!wordData.has(k)) wordData.set(k, Promise.all([getJSON(`data/${ver}/${b}.words.json`), loadFreq(ver)]).then(([w, f]) => {
     for (const c of Object.keys(w.v)) w.v[c] = expandWords(w.v[c]);
+    w.fq = freqSet(w, f);
     return w;
   }).catch(() => null));
   return wordData.get(k);
+}
+// the 100 most frequent meaningful words of this version's Bible (scripts/frequent.mjs)
+const freqLists = new Map();
+const loadFreq = ver => { if (!freqLists.has(ver)) freqLists.set(ver, getJSON(`data/${ver}/frequent.json`).catch(() => null)); return freqLists.get(ver); };
+const freqKey = e => (e.hw || e.b || (e.parts && (e.parts.find(p => p.root) || {}).t) || e.f || '').toLowerCase();
+function freqSet(w, f) {
+  const s = new Set(); if (!f) return s;
+  const keys = new Set(f.keys);
+  w.dict.forEach((e, i) => { if (e && e.src !== 'none' && keys.has(freqKey(e)) && !f.skipPos.includes(e.pos)) s.add(i); });
+  return s;
 }
 const verInfo = id => INDEX.versions.find(v => v.id === id);
 // in-context meanings (Phase 4), only for enriched books
@@ -80,16 +92,15 @@ async function show() {
   const title = `<h1>${esc(book.name)} ${esc(state.ch)}</h1>`;
   // 1) text first (fast), 2) then make words tappable when word data arrives
   const words = wordData.has(state.ver + '/' + state.book) ? await loadWords(state.ver, state.book) : null;
-  reader.innerHTML = title + renderChapter(ch, words && words.v[state.ch]);
+  const page = (w, still) => `${still ? title.replace("<h1>", "<h1 class=\"still\">") : title}<div class="page${still ? " still" : ""}">${renderChapter(ch, w && w.v[state.ch], { freq: w && w.fq })}</div>`;
+  reader.innerHTML = page(words);
   current = { book, words, ver: state.ver };
   const here = document.title;
-  addEnglish(here);
   if (!words) {
     const w = await loadWords(state.ver, state.book);
     if (w && current.book === book && document.title === here) {
       current.words = w;
-      reader.innerHTML = title + renderChapter(ch, w.v[state.ch]);
-      addEnglish(here);
+      reader.innerHTML = page(w, true);   // same text, now tappable: no second fade-in
     }
   }
   loadBook(refVersion(), state.book).catch(() => {}); // ready for verse taps and Ask AI
@@ -108,7 +119,7 @@ async function show() {
   window.scrollTo(0, 0);
 }
 
-// English (WEB) under each verse, when switched on. Added beside the text, never into it.
+// The matching verse(s) in another version (combined verses like "7-8" give 7 and 8)
 function enFor(enBook, ch, v) {
   const c = enBook && enBook.chapters[ch];
   if (!c) return null;
@@ -116,15 +127,6 @@ function enFor(enBook, ch, v) {
   const want = new Set(Array.from({ length: Math.max(0, (z || a) - a) + 1 }, (_, i) => String(a + i)));
   const list = c.verses.filter(x => x.v === v || want.has(x.v));
   return list.length ? list.map(x => (list.length > 1 ? `[${x.v}] ` : '') + x.t).join(' ') : null;
-}
-async function addEnglish(here) {
-  if (!settings.showEn) return;
-  let en; try { en = await loadBook(refVersion(), state.book); } catch { return; }
-  if (document.title !== here) return;
-  reader.querySelectorAll('.en').forEach(x => x.remove());
-  const last = new Map();
-  reader.querySelectorAll('.v').forEach(el => last.set(el.dataset.v, el));
-  for (const [v, el] of last) { const t = enFor(en, state.ch, v); if (t) el.insertAdjacentHTML('afterend', `<span class="en" lang="en">${esc(t)}</span>`); }
 }
 
 // ---------- language switcher (keeps book, chapter and the verse you were reading) ----------
@@ -155,7 +157,7 @@ reader.addEventListener('click', e => {
   if (w) return showWord(w);
 });
 
-function clearMarks() { document.querySelectorAll('.w.on, .vn.on, .v.on').forEach(el => el.classList.remove('on')); }
+function clearMarks() { document.querySelectorAll('.w.on, .v.on').forEach(el => el.classList.remove('on')); }
 function openSheet(html) { sheetBody.innerHTML = html; sheet.hidden = false; sheet.scrollTop = 0; }
 function closeSheet() { sheet.hidden = true; clearMarks(); }
 $('sheetClose').onclick = closeSheet;
@@ -234,13 +236,14 @@ function showWord(el) {
   if (full && h.parts && h.parts.length) html += breakdownHTML(h, surface);
   else if (h.src === 'dict' && (h.aspect || h.focus)) html += `<div class="small">${[h.aspect && 'Aspect: ' + h.aspect, h.focus].filter(Boolean).map(esc).join(' · ')}</div>`;
   if (h.src === 'dict') html += `<span class="tag">Dictionary meaning · ${lang === 'ja' ? 'JMdict' : 'Wiktionary'}</span>`;
+  if (el.classList.contains('fq')) html += `<span class="tag fqtag">Top 100 word</span>`;
   else if (h.src === 'auto') html += `<span class="tag auto">No dictionary entry for this form — automatic root analysis, may be wrong</span>`;
   else html += `<p class="none">No dictionary entry for this word.</p>`;
   const { v } = tokenOf(el);
   const id = `${current.ver}/${state.book}/${state.ch}/${v}/${tok[0]}`;
   const saved = Saved.ids.has(id);
   html += actionRow([
-    voiceFor(lang) && `<button id="sayW" aria-label="Pronounce">🔊</button>`,
+    voiceFor(lang) && `<button id="sayW" class="say" aria-label="Pronounce">${ICON.say}</button>`,
     `<button id="saveW" class="${saved ? 'on' : ''}">${saved ? '★ Saved' : '☆ Save'}</button>`,
     `<button id="aiW">Ask AI</button>`]);
   openSheet(html);
@@ -270,30 +273,44 @@ function breakdownHTML(h, surface) {
     + (h.src === 'auto' && root && !root.g ? '' : '');
 }
 
+const ICON = {
+  say: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
+  ai: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor"/></svg>',
+};
+// Tap a verse number: its Italian and English slide open underneath (Italian is skipped when reading Italian).
+// Added beside the Bible text, never into it. Tap the number again to close.
+function closeVerse(v) {
+  const s = CSS.escape(v);
+  reader.querySelectorAll(`.vx[data-v="${s}"]`).forEach(x => x.remove());
+  reader.querySelectorAll(`.vn[data-v="${s}"]`).forEach(x => x.classList.remove('on'));
+}
 async function showVerse(v, el) {
-  clearMarks(); el.classList.add('on');
-  document.querySelectorAll(`.v[data-v="${CSS.escape(v)}"]`).forEach(x => x.classList.add('on'));
-  const en = refVersion();
-  const enInfo = verInfo(en);
-  openSheet(`<div class="vref">${esc(current.book.name)} ${esc(state.ch)}:${esc(v)}</div><p class="small">Loading English…</p>`);
-  const pieces = document.querySelectorAll(`.v[data-v="${CSS.escape(v)}"]`);
-  try {
-    const b = await loadBook(en, state.book);
-    // a combined verse like "7-8" shows English verses 7 and 8
-    const t = enFor(b, state.ch, v);
-    const lang = verInfo(current.ver).language;
-    openSheet(`<div class="vref">${esc(b.name)} ${esc(state.ch)}:${esc(v)} · ${esc(enInfo.shortName)}</div>`
-      + (t ? `<p class="vtext">${esc(t)}</p>` : `<p class="none">No matching verse in the ${esc(enInfo.name)} (verse numbering differs here).</p>`)
-      + actionRow([Listen.canListen(lang) && `<button id="sayV">🔊 This verse</button>`, Listen.canListen(lang) && `<button id="playV">▶ Play from here</button>`, `<button id="aiV">Ask AI</button>`])
-      + `<div id="ctx"></div>`);
-    keepVisible(pieces[pieces.length - 1] || el);
-    if ($('sayV')) $('sayV').onclick = () => { approxNote(); Listen.playFrom(v, 'verse'); };
-    if ($('playV')) $('playV').onclick = () => { closeSheet(); approxNote(); Listen.playFrom(v); };
-    $('aiV').onclick = () => askAI(aiPromptFor(v), toast);
-    showContext(v, el);
-  } catch {
-    openSheet(`<div class="vref">${esc(state.ch)}:${esc(v)}</div><p class="none">English text not available offline yet.</p>`);
-  }
+  closeSheet();
+  const s = CSS.escape(v);
+  if (reader.querySelector(`.vx[data-v="${s}"]`)) return closeVerse(v);
+  el.classList.add('on');
+  const pieces = reader.querySelectorAll(`.v[data-v="${s}"]`);
+  const lang = verInfo(current.ver).language;
+  const box = document.createElement('span');
+  box.className = 'vx'; box.dataset.v = v;
+  box.innerHTML = '<span class="vxl none">Loading…</span>';
+  (pieces[pieces.length - 1] || el).after(box);
+  const here = document.title;
+  const others = [lang !== 'it' && INDEX.defaults.it, refVersion()].filter(id => id && verInfo(id));
+  const lines = await Promise.all(others.map(async id => { try { return [id, enFor(await loadBook(id, state.book), state.ch, v)]; } catch { return [id, null]; } }));
+  if (document.title !== here || !box.isConnected) return;
+  box.innerHTML = lines.map(([id, t]) => { const L = verInfo(id).language; return t
+      ? `<span class="vxl" lang="${L}"><b>${L.toUpperCase()}</b>${esc(t)}</span>`
+      : `<span class="vxl none"><b>${L.toUpperCase()}</b>Not available offline yet, or numbered differently here.</span>`; }).join('')
+    + `<span class="vxa">${Listen.canListen(lang) ? `<button data-a="say">${ICON.say}Verse</button><button data-a="play">${ICON.play}Play from here</button>` : ''}<button data-a="ai">${ICON.ai}Ask AI</button></span><span class="vxc"></span>`;
+  box.onclick = e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    if (b.dataset.a === 'say') { approxNote(); Listen.playFrom(v, 'verse'); }
+    else if (b.dataset.a === 'play') { approxNote(); Listen.playFrom(v); }
+    else askAI(aiPromptFor(v), toast);
+  };
+  showContext(v, box.querySelector('.vxc'));
 }
 
 // ---------- context notes (Easton's Bible Dictionary), loaded only when needed ----------
@@ -301,25 +318,24 @@ const ctxCache = new Map();
 const loadCtx = b => { if (!ctxCache.has(b)) ctxCache.set(b, getJSON(`data/context/${b}.json`).catch(() => { ctxCache.delete(b); return null; })); return ctxCache.get(b); };
 const eCache = new Map();
 const loadEaston = L => { if (!eCache.has(L)) eCache.set(L, getJSON(`data/easton/${L}.json`).catch(() => { eCache.delete(L); return null; })); return eCache.get(L); };
-async function showContext(v, el) {
+async function showContext(v, box) {
   const here = document.title, c = await loadCtx(state.book);
-  const box = $('ctx'); if (!box || !c || document.title !== here) return;
+  if (!box || !box.isConnected || !c || document.title !== here) return;
   const [a, z] = v.split('-').map(n => parseInt(n, 10));
   const ids = [];
   for (let n = a; n <= (z || a); n++) for (const id of ((c.v[state.ch] || {})[String(n)] || [])) if (!ids.includes(id)) ids.push(id);
   const names = [...new Set(ids.map(id => c.n[id]))];
   if (!names.length) return;
-  box.innerHTML = `<h4 class="ctxh">Context</h4><div class="chips">${names.map(n => `<button class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
+  box.innerHTML = `<span class="chips">${names.map(n => `<button class="chip" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</span>`;
   box.onclick = async e => {
     const ch = e.target.closest('.chip'); if (!ch) return;
     const name = ch.dataset.n, L = /^[A-Za-z]/.test(name) ? name[0].toUpperCase() : '_';
     const shard = await loadEaston(L);
     const entries = shard ? ids.filter(id => c.n[id] === name && shard[id]).map(id => shard[id][1]) : [];
-    openSheet(`<button class="linkbtn" id="ctxBack">‹ Back to verse</button><div class="wd">${esc(name)}</div>`
+    openSheet(`<div class="vref">Context</div><div class="wd">${esc(name)}</div>`
       + (entries.length ? entries.map((t, i) => `${entries.length > 1 ? `<h4 class="ctxh">${i + 1}.</h4>` : ''}${t.split('\n\n').map(p => `<p class="etext">${esc(p)}</p>`).join('')}`).join('')
         : '<p class="none">This note isn’t available offline yet.</p>')
       + '<span class="tag">Easton’s Bible Dictionary (1897)</span>');
-    $('ctxBack').onclick = () => showVerse(v, el);
   };
 }
 
@@ -359,8 +375,9 @@ function about() {
 
 // ---------- settings, offline, about ----------
 const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
-const bookFiles = (ver, b) => [`data/${ver}/${b}.json`, `data/${ver}/${b}.words.json`, ...((verInfo(ver).enriched || []).includes(b) ? [`data/${ver}/${b}.enrich.json`] : []), `data/${refVersion()}/${b}.json`, ...(INDEX.context ? [`data/context/${b}.json`] : [])];
-const bookBytes = (ver, b) => (verInfo(ver).books.find(x => x.id === b) || {}).bytes + ((verInfo(refVersion()).books.find(x => x.id === b) || {}).bytes || 0) + ((INDEX.context && INDEX.context.books[b]) || 0);
+const itFor = ver => verInfo(ver).language !== 'it' && INDEX.defaults.it && verInfo(INDEX.defaults.it) ? INDEX.defaults.it : null;
+const bookFiles = (ver, b) => [`data/${ver}/${b}.json`, `data/${ver}/${b}.words.json`, `data/${ver}/frequent.json`, ...(itFor(ver) ? [`data/${itFor(ver)}/${b}.json`] : []), ...((verInfo(ver).enriched || []).includes(b) ? [`data/${ver}/${b}.enrich.json`] : []), `data/${refVersion()}/${b}.json`, ...(INDEX.context ? [`data/context/${b}.json`] : [])];
+const bookBytes = (ver, b) => (verInfo(ver).books.find(x => x.id === b) || {}).bytes + (itFor(ver) ? ((verInfo(itFor(ver)).books.find(x => x.id === b) || {}).bytes || 0) : 0) + ((verInfo(refVersion()).books.find(x => x.id === b) || {}).bytes || 0) + ((INDEX.context && INDEX.context.books[b]) || 0);
 async function dataCache() { if (!('caches' in window)) throw new Error('no cache'); return caches.open('data-v1'); }
 async function isSaved(ver, b) {
   try { const c = await dataCache(); for (const f of bookFiles(ver, b)) if (!(await c.match(new URL(f, location.href).href))) return false; return true; } catch { return false; }
@@ -384,8 +401,8 @@ async function menu() {
     <h3>Study</h3>
     <div class="row"><span class="grow">Saved words<span class="sub">${savedN} saved · ${dueN} to review now</span></span><button class="act" id="revBtn">Review</button></div>
     <h3>Reading</h3>
-    <div class="row"><span class="grow">English under each verse<span class="sub">World English Bible</span></span>
-      <button class="switch" id="enSw" role="switch" aria-checked="${settings.showEn}" aria-label="English under each verse"></button></div>
+    <div class="row"><span class="grow">Highlight frequent words<span class="sub">The 100 most-used words in this language’s Bible (little grammar words left out). Tap a verse number for Italian and English.</span></span>
+      <button class="switch" id="fqSw" role="switch" aria-checked="${settings.freq}" aria-label="Highlight frequent words"></button></div>
     <div class="row"><span class="grow">Japanese furigana<span class="sub">Small kana readings above kanji</span></span>
       <button class="switch" id="furiSw" role="switch" aria-checked="${settings.furigana}" aria-label="Japanese furigana"></button></div>
     ${hasRealVoice('tl') || !spanishAvailable() ? '' : `<div class="row"><span class="grow">Spanish voice for Tagalog<span class="sub">This device has no Tagalog voice. A Spanish voice reads it instead — approximate: stress and glottal stops can be wrong.${LS.get('tlSpanish', true) && voiceFor('tl') ? ` Voice: ${esc(voiceFor('tl').name)} (${esc(voiceFor('tl').lang)}).` : ''}</span></span>
@@ -394,7 +411,7 @@ async function menu() {
       <div class="seg" id="aiSeg">${Object.entries(AI_SITES).map(([k, x]) => `<button data-ai="${k}" aria-pressed="${k === ai}">${x.name}</button>`).join('')}</div></div>`
     + `
     <h3>Offline — ${esc(ver.languageName)}</h3>
-    <p class="small">Any chapter you open is kept for offline use automatically. Download to read anywhere without internet. Sizes include the English verses and context notes.</p>
+    <p class="small">Any chapter you open is kept for offline use automatically. Download to read anywhere without internet. Sizes include the Italian and English verses and context notes.</p>
     <div class="row"><span class="grow">${esc(bookName)}<span class="sub">${fmtSize(bookBytes(ver.id, state.book))}</span></span><span id="dlBookSt"></span></div>
     <div class="row"><span class="grow">Whole Bible<span class="sub">66 books · ${fmtSize(total)}</span></span><span id="dlAllSt"></span></div>
     <p class="small" id="dlMsg"></p>
@@ -404,7 +421,7 @@ async function menu() {
     <h3>About</h3>
     <button class="linkbtn" id="aboutLink">About these texts and dictionaries ›</button>`);
   $('revBtn').onclick = () => reviewPanel(openPanel, $);
-  $('enSw').onclick = e => { settings.showEn = !settings.showEn; LS.set('showEn', settings.showEn); e.currentTarget.setAttribute('aria-checked', settings.showEn); if (settings.showEn) addEnglish(document.title); else reader.querySelectorAll('.en').forEach(x => x.remove()); };
+  $('fqSw').onclick = e => { settings.freq = !settings.freq; LS.set('freq', settings.freq); e.currentTarget.setAttribute('aria-checked', settings.freq); document.body.classList.toggle('nofq', !settings.freq); };
   $('aiSeg').onclick = e => { const b = e.target.closest('[data-ai]'); if (!b) return; LS.set('ai', b.dataset.ai); $('aiSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
   $('bkBtn').onclick = () => backup(toast);
   $('rsBtn').onclick = () => $('rsFile').click();

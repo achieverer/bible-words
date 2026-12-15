@@ -20,6 +20,7 @@ export function expandWords(chapterWords) {
 
 // chapter: { verses:[{v,t,br}], heads:[{before,type,t}] }
 // words:   { "v": [[start,end,dictIndex], ...] } for this chapter (optional)
+// opts.freq: Set of dictIndex values to tint as frequent words (class only — text unchanged)
 // returns HTML string of block elements
 // text slice [s, e) of a verse, with furigana (<ruby>) for readings fully inside it
 function slice(verse, s, e) {
@@ -63,7 +64,7 @@ export function renderChapter(chapter, words, opts = {}) {
       while (ti < toks.length && toks[ti][0] < to) {
         const [s, e, d] = toks[ti];
         if (s > pos) html += slice(verse, pos, s);
-        html += `<span class="w" data-t="${ti}">${slice(verse, s, e)}</span>`;
+        html += `<span class="${opts.freq && opts.freq.has(d) ? 'w fq' : 'w'}" data-t="${ti}">${slice(verse, s, e)}</span>`;
         pos = e; ti++;
       }
       if (pos < to) html += slice(verse, pos, to);
