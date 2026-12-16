@@ -269,3 +269,12 @@ body { background: transparent; }
 body.nofq .w.fq { color: inherit; text-shadow: none; }
 .w.fq.on { background: var(--sel); box-shadow: 0 0 0 2px var(--sel); text-shadow: none; }
 .w.fq rt { text-shadow: none; }
+
+/* computers (mouse, bigger screen, viewed from further away): the phone-tuned halo is too faint to see, so a touch stronger */
+@media (hover: hover) and (pointer: fine) {
+  :root { --glow: rgba(150, 192, 136, .75); --glow2: rgba(150, 192, 136, .35); }
+  .w.fq { text-shadow: 0 0 1px var(--glow), 0 .5px 3px var(--glow), .5px 1.5px 7px var(--glow2); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-color-scheme: dark) {
+  :root { --glow: rgba(176, 212, 162, .5); --glow2: rgba(176, 212, 162, .22); }
+}
