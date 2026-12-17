@@ -471,6 +471,57 @@ async function saveBook(ver, b, c) {
     await c.put(url, r);
   }
 }
+// Remove one book's offline files, keeping anything another downloaded book still needs.
+async function removeBook(ver, b, c) {
+  const others = new Set();
+  for (const x of verInfo(ver).books) if (x.id !== b && await isSaved(ver, x.id)) bookFiles(ver, x.id).forEach(f => others.add(f));
+  for (const f of bookFiles(ver, b)) if (!others.has(f)) await c.delete(new URL(f, location.href).href);
+}
+async function offlineBooks() {
+  const ver = verInfo(state.ver), verId = ver.id;
+  const NT = ver.books.findIndex(b => b.id === 'MAT');
+  const row = b => `<div class="obk" data-b="${b.id}"><span class="grow">${esc(b.name)}<span class="sub">${fmtSize(bookBytes(verId, b.id))}</span></span><span class="obst"></span></div>`;
+  const list = bs => bs.map(row).join('');
+  openPanel('Offline books', `<p class="small">Tap a book to download it for reading without internet, or tap ✓ to remove it. Everything still works online without downloading.</p>
+    <div class="row osum"><span class="grow" id="oTot">…</span><button class="act ghost" id="oAll">Download all</button></div>
+    <div class="booklist olist">${NT > 0 ? `<h3>Old Testament</h3>${list(ver.books.slice(0, NT))}<h3>New Testament</h3>${list(ver.books.slice(NT))}` : list(ver.books)}</div>
+    <p class="small" id="oMsg"></p>`);
+  const body = $('panelBody'), saved = new Set();
+  let busy = false;
+  const st = (b, html) => { const el = body.querySelector(`.obk[data-b="${b}"] .obst`); if (el) el.innerHTML = html; };
+  const paint = b => { st(b, saved.has(b) ? '<button class="obtn on" aria-label="Remove download">✓</button>' : '<button class="obtn" aria-label="Download">↓</button>'); body.querySelector(`.obk[data-b="${b}"]`)?.classList.toggle('on', saved.has(b)); };
+  const sum = () => {
+    const n = saved.size, mb = [...saved].reduce((s, b) => s + bookBytes(verId, b), 0);
+    $('oTot').innerHTML = n ? `${n} of ${ver.books.length} books offline<span class="sub">about ${fmtSize(mb)} on this device</span>` : 'No books downloaded<span class="sub">Reading online needs no download</span>';
+    $('oAll').textContent = n === ver.books.length ? 'Remove all' : n ? `Download rest (${ver.books.length - n})` : 'Download all';
+  };
+  const results = await Promise.all(ver.books.map(b => isSaved(verId, b.id)));
+  ver.books.forEach((b, i) => { if (results[i]) saved.add(b.id); paint(b.id); });
+  sum();
+  const fail = err => { $('oMsg').textContent = storageMsg(err); };
+  const get = async b => { st(b, '<span class="sub">Saving…</span>'); await saveBook(verId, b, await dataCache()); saved.add(b); paint(b); sum(); };
+  const drop = async b => { st(b, '<span class="sub">Removing…</span>'); saved.delete(b); await removeBook(verId, b, await dataCache()); paint(b); sum(); };
+  body.onclick = async e => {
+    const r = e.target.closest('.obk'); if (!r || busy) return;
+    const b = r.dataset.b; busy = true; $('oMsg').textContent = '';
+    try { if (saved.has(b)) await drop(b); else { await keepStorage(); await get(b); } }
+    catch (err) { paint(b); fail(err); }
+    busy = false;
+  };
+  $('oAll').onclick = async e => {
+    e.stopPropagation(); if (busy) return; busy = true; $('oMsg').textContent = '';
+    try {
+      if (saved.size === ver.books.length) { if (confirm('Remove all downloaded books from this device? You can still read online.')) for (const b of ver.books) await drop(b.id); }
+      else {
+        await keepStorage();
+        for (const b of ver.books) if (!saved.has(b.id)) await get(b.id);
+        const c = await dataCache();
+        for (const L of (INDEX.context && INDEX.context.easton) || []) { const u = new URL(`data/easton/${L}.json`, location.href).href; if (!(await c.match(u))) { const r = await fetch(u); if (r.ok) await c.put(u, r); } }
+      }
+    } catch (err) { ver.books.forEach(b => paint(b.id)); fail(err); }
+    busy = false; sum();
+  };
+}
 async function menu() {
   const ver = verInfo(state.ver), bookName = $('refBtn').querySelector('.bk').textContent;
   const total = ver.books.reduce((n, b) => n + bookBytes(ver.id, b.id), 0) + ((INDEX.context && INDEX.context.eastonBytes) || 0);
@@ -496,6 +547,7 @@ async function menu() {
     <p class="small">Any chapter you open is kept for offline use automatically. Download to read anywhere without internet. Sizes include the Italian and English verses and context notes.</p>
     <div class="row"><span class="grow">${esc(bookName)}<span class="sub">${fmtSize(bookBytes(ver.id, state.book))}</span></span><span id="dlBookSt"></span></div>
     <div class="row"><span class="grow">Whole Bible<span class="sub">66 books · ${fmtSize(total)}</span></span><span id="dlAllSt"></span></div>
+    <button class="row linkrow" id="pickBooks"><span class="grow">Choose books…<span class="sub">Download or remove individual books</span></span><span class="chev">›</span></button>
     <p class="small" id="dlMsg"></p>
     <h3>Backup</h3>
     <p class="small">Saves your words, review progress, reading places and settings to a file — use it to move to another phone or iPad.</p>
@@ -518,6 +570,7 @@ async function menu() {
   if ($('tlEsSw')) $('tlEsSw').onclick = e => { const on = !LS.get('tlSpanish', true); LS.set('tlSpanish', on); e.currentTarget.setAttribute('aria-checked', on); if (!on) Listen.stop(); listenUI(); };
   $('furiSw').onclick = e => { settings.furigana = !settings.furigana; LS.set('furigana', settings.furigana); e.currentTarget.setAttribute('aria-checked', settings.furigana); document.body.classList.toggle('nofuri', !settings.furigana); };
   $('aboutLink').onclick = about;
+  $('pickBooks').onclick = offlineBooks;
   const msg = t => { const m = $('dlMsg'); if (m) m.textContent = t; };
   const btn = (id, label, fn) => { const el = $(id); if (el) { el.innerHTML = `<button class="act">${label}</button>`; el.firstChild.onclick = fn; } };
   const done = id => { const el = $(id); if (el) el.innerHTML = '<span class="ok">✓ Offline</span>'; };

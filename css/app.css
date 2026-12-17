@@ -337,3 +337,17 @@ body.nofq .w.fq { color: inherit; text-shadow: none; }
 .w.flash { animation: flash 1.4s ease; }
 @keyframes flash { 0%, 100% { background: transparent; } 25% { background: var(--sel); } }
 @media (prefers-reduced-motion: reduce) { .nimg img.in, .side { animation: none !important; } }
+
+/* ---------- offline book list ---------- */
+button.row.linkrow { width: 100%; text-align: left; color: var(--ink); cursor: pointer; }
+.linkrow .chev { color: var(--muted); font-size: 20px; }
+.osum { margin-top: 12px; }
+.olist .obk { display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 16px; }
+.olist .obk:last-child { border-bottom: 0; }
+.olist .obk .sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+.olist .obk .grow { flex: 1; }
+.obst { flex: none; }
+.obtn { flex: none; width: 36px; min-width: 36px; height: 36px; padding: 0; display: grid; place-items: center; line-height: 1; border-radius: 50%; background: var(--fill); color: var(--muted); font-size: 16px; font-weight: 600; transition: background .2s, color .2s, transform .15s; }
+.obtn.on { background: var(--sage); color: #fff; }
+.obk:active .obtn { transform: scale(.92); }
+.obst .sub { white-space: nowrap; }
