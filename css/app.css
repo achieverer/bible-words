@@ -280,8 +280,14 @@ body.nofq .w.fq { color: inherit; text-shadow: none; }
 }
 
 /* ---------- illustrated context notes ---------- */
-.vn.hasnote { position: relative; }
-.vn.hasnote::after { content: ""; position: absolute; left: 50%; bottom: -3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--sage); opacity: .75; }
+/* Verses with an illustrated note: the number turns sage and a tiny four-point sparkle
+   sits at its shoulder, like light catching a page. It twinkles once as the verse scrolls in. */
+.vn.hasnote { color: var(--sage); padding-right: 1.15em; margin-right: .05em; }
+.vn.hasnote::before { content: ""; position: absolute; top: -.1em; right: .1em; width: .95em; height: .95em; background: var(--sage);
+  -webkit-mask: var(--spark) center / contain no-repeat; mask: var(--spark) center / contain no-repeat; opacity: .8; pointer-events: none; }
+.vn.hasnote.tw::before { animation: twinkle 1.6s cubic-bezier(.3, .7, .3, 1) both; }
+@keyframes twinkle { 0% { transform: scale(.2) rotate(-45deg); opacity: 0; } 45% { transform: scale(1.35) rotate(0); opacity: 1; filter: drop-shadow(0 0 3px var(--glow)); } 100% { transform: scale(1) rotate(0); opacity: .8; } }
+:root { --spark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0C10.9 6.3 13.7 9.1 20 10 13.7 10.9 10.9 13.7 10 20 9.1 13.7 6.3 10.9 0 10 6.3 9.1 9.1 6.3 10 0Z'/%3E%3C/svg%3E"); }
 .vxn { display: block; margin: 4px 0 6px; }
 .note { display: block; }
 .note + .note { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(127, 127, 127, .14); }
@@ -336,7 +342,7 @@ body.nofq .w.fq { color: inherit; text-shadow: none; }
 .w.sv { text-decoration: underline dotted var(--sage); text-decoration-thickness: 1.5px; text-underline-offset: .22em; }
 .w.flash { animation: flash 1.4s ease; }
 @keyframes flash { 0%, 100% { background: transparent; } 25% { background: var(--sel); } }
-@media (prefers-reduced-motion: reduce) { .nimg img.in, .side { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .nimg img.in, .side, .vn.hasnote::before { animation: none !important; } }
 
 /* ---------- offline book list ---------- */
 button.row.linkrow { width: 100%; text-align: left; color: var(--ink); cursor: pointer; }

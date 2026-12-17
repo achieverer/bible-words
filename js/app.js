@@ -380,7 +380,13 @@ function closeCtxPane() { const p = $('ctxPane'); p.hidden = true; delete p.data
 async function afterRender() {
   const d = await loadNotes(state.book);
   if (d) { const starts = new Set(d.notes.filter(n => n.ch === state.ch).map(n => n.from));
-    reader.querySelectorAll('.vn').forEach(x => { if (starts.has(verseNums(x.dataset.v)[0])) x.classList.add('hasnote'); }); }
+    const marked = [];
+    reader.querySelectorAll('.vn').forEach(x => { if (starts.has(verseNums(x.dataset.v)[0])) { x.classList.add('hasnote'); x.title = 'Context and painting'; marked.push(x); } });
+    // twinkle each sparkle once, the first time its verse comes into view
+    if (marked.length && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('tw'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -15% 0px' });
+      marked.forEach(x => io.observe(x));
+    } }
   renderWordsPane();
 }
 async function renderWordsPane() {
