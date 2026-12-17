@@ -95,12 +95,14 @@ async function show() {
   const page = (w, still) => `${still ? title.replace("<h1>", "<h1 class=\"still\">") : title}<div class="page${still ? " still" : ""}">${renderChapter(ch, w && w.v[state.ch], { freq: w && w.fq })}</div>`;
   reader.innerHTML = page(words);
   current = { book, words, ver: state.ver };
+  closeCtxPane(); afterRender();
   const here = document.title;
   if (!words) {
     const w = await loadWords(state.ver, state.book);
     if (w && current.book === book && document.title === here) {
       current.words = w;
       reader.innerHTML = page(w, true);   // same text, now tappable: no second fade-in
+      afterRender();
     }
   }
   loadBook(refVersion(), state.book).catch(() => {}); // ready for verse taps and Ask AI
@@ -253,10 +255,10 @@ function showWord(el) {
   $('saveW').onclick = async e => {
     const b = e.currentTarget;
     try {
-      if (Saved.ids.has(id)) { await Saved.del(id); b.textContent = '☆ Save'; b.classList.remove('on'); return; }
+      if (Saved.ids.has(id)) { await Saved.del(id); b.textContent = '☆ Save'; b.classList.remove('on'); renderWordsPane(); return; }
       await Saved.put({ id, ver: current.ver, lang, book: state.book, ch: state.ch, v, s: tok[0], e: tok[1], verse: verseText(v), refName: refName(v),
         word: surface, r: h.r || '', hw: formOf(h, surface), meaning: ctxM ? ctxM[1] : meaningOf(h), box: 1, seen: 0, added: Date.now() });
-      b.textContent = '★ Saved'; b.classList.add('on');
+      b.textContent = '★ Saved'; b.classList.add('on'); renderWordsPane();
     } catch { toast(STORAGE_OFF, 4000); }
   };
 }
@@ -284,6 +286,7 @@ function closeVerse(v) {
   const s = CSS.escape(v);
   reader.querySelectorAll(`.vx[data-v="${s}"]`).forEach(x => x.remove());
   reader.querySelectorAll(`.vn[data-v="${s}"]`).forEach(x => x.classList.remove('on'));
+  if ($('ctxPane').dataset.v === v) closeCtxPane();
 }
 async function showVerse(v, el) {
   closeSheet();
@@ -313,6 +316,7 @@ async function showVerse(v, el) {
     else askAI(aiPromptFor(v), toast);
   };
   showContext(v, box.querySelector('.vxc'));
+  showNote(v, box);
 }
 
 // ---------- context notes (Easton's Bible Dictionary), loaded only when needed ----------
@@ -341,9 +345,82 @@ async function showContext(v, box) {
   };
 }
 
+// ---------- illustrated context notes (Tissot / Doré) and the desktop side panes ----------
+let NOTES = null;                 // data/notes/index.json: which books have notes
+const WIDE = matchMedia('(min-width: 1180px)');
+const notesCache = new Map();
+const loadNotes = b => { if (!NOTES || !NOTES.books[b]) return Promise.resolve(null); if (!notesCache.has(b)) notesCache.set(b, getJSON(`data/notes/${b}.json`).catch(() => { notesCache.delete(b); return null; })); return notesCache.get(b); };
+const verseNums = v => { const [a, z] = v.split('-').map(n => parseInt(n, 10)); return [a, z || a]; };
+async function notesFor(v) {
+  const d = await loadNotes(state.book); if (!d) return [];
+  const [a, z] = verseNums(v);
+  return d.notes.filter(n => n.ch === state.ch && n.from <= z && n.to >= a);
+}
+function noteHTML(n, big) {
+  const ref = `${esc(current.book.name)} ${esc(n.ch)}:${n.from}${n.to > n.from ? '–' + n.to : ''}`;
+  return `<div class="note${big ? ' big' : ''}">${n.img ? `<div class="nimg"${big ? ` style="aspect-ratio:${n.w}/${n.h}"` : ''}><img src="${esc(n.img)}" alt="" loading="lazy" decoding="async" onload="this.classList.add('in')"></div>` : ''}
+    <div class="nref">${ref} · Context</div><div class="nt">${esc(n.title)}</div><p class="ntx">${esc(n.text)}</p>${n.credit ? `<div class="ncr">${esc(n.credit)}</div>` : ''}</div>`;
+}
+async function showNote(v, box) {
+  const here = document.title, list = await notesFor(v);
+  if (!list.length || document.title !== here || !box.isConnected) return;
+  if (WIDE.matches) {
+    const p = $('ctxPane');
+    p.innerHTML = `<button class="close" aria-label="Close context">✕</button>${list.map(n => noteHTML(n, true)).join('')}`;
+    p.dataset.v = v; p.hidden = false; p.scrollTop = 0;
+    p.classList.remove('show'); void p.offsetWidth; p.classList.add('show');
+    p.querySelector('.close').onclick = () => closeVerse(v);
+  } else {
+    const wrap = document.createElement('span'); wrap.className = 'vxn';
+    wrap.innerHTML = list.map(n => noteHTML(n)).join('');
+    const acts = box.querySelector('.vxa'); box.insertBefore(wrap, acts);
+  }
+}
+function closeCtxPane() { const p = $('ctxPane'); p.hidden = true; delete p.dataset.v; p.innerHTML = ''; }
+async function afterRender() {
+  const d = await loadNotes(state.book);
+  if (d) { const starts = new Set(d.notes.filter(n => n.ch === state.ch).map(n => n.from));
+    reader.querySelectorAll('.vn').forEach(x => { if (starts.has(verseNums(x.dataset.v)[0])) x.classList.add('hasnote'); }); }
+  renderWordsPane();
+}
+async function renderWordsPane() {
+  const p = $('wordsPane');
+  if (!WIDE.matches || !current) { p.hidden = true; return; }
+  let all; try { all = await Saved.all(); } catch { p.hidden = true; return; }
+  const lang = verInfo(current.ver).language;
+  const mine = all.filter(c => c.lang === lang).sort((x, y) => y.added - x.added);
+  const here = mine.filter(c => c.ver === current.ver && c.book === state.book && c.ch === state.ch);
+  const rest = mine.filter(c => !here.includes(c)).slice(0, 40);
+  const due = all.filter(isDue).length;
+  // dotted underline under saved words in the text
+  reader.querySelectorAll('.w.sv').forEach(x => x.classList.remove('sv'));
+  const toks = current.words && current.words.v[state.ch];
+  for (const c of here) { const t = toks && toks[c.v] && toks[c.v].findIndex(k => k[0] === c.s);
+    if (t >= 0) reader.querySelectorAll(`.v[data-v="${CSS.escape(c.v)}"] .w[data-t="${t}"]`).forEach(x => x.classList.add('sv')); }
+  const dots = b => `<span class="dots" title="Review box ${b} of 3">${[1, 2, 3].map(i => `<i class="${i <= b ? 'f' : ''}"></i>`).join('')}</span>`;
+  const snip = c => { const t = c.verse || '', s = Math.max(0, c.s - 45), e = Math.min(t.length, c.e + 45);
+    return (s ? '…' : '') + esc(t.slice(s, c.s)) + '<b>' + esc(t.slice(c.s, c.e)) + '</b>' + esc(t.slice(c.e, e)) + (e < t.length ? '…' : ''); };
+  const item = c => `<div class="pw" data-id="${esc(c.id)}"><div class="pwh"><span><b class="${esc(c.lang)}">${esc(c.word)}</b>${c.r && c.r !== c.word ? ` <span class="rd">${esc(c.r)}</span>` : ''}</span>${dots(c.box)}</div>
+    <div class="pwm">${esc(c.meaning)}</div><div class="pwd">${c.hw && c.hw.toLowerCase() !== c.word.toLowerCase() ? `<div>Form: <b>${esc(c.hw)}</b></div>` : ''}<div class="pws ${esc(c.lang)}">${snip(c)}</div><div class="pwr">${esc(c.refName)}</div></div></div>`;
+  p.innerHTML = `<div class="pwt"><span>Your words</span><span class="sub">${here.length} here · ${all.length} saved</span></div>
+    ${here.length ? `<div class="pwg">In this chapter</div>${here.map(item).join('')}` : '<p class="pwe">Tap a word, then ☆ Save. Words you save in this chapter collect here.</p>'}
+    ${rest.length ? `<div class="pwg">Recently saved</div>${rest.map(item).join('')}` : ''}
+    ${all.length ? `<button class="pwrev">${due ? `Review ${due} due` : 'Review'} ›</button>` : ''}`;
+  p.hidden = false;
+  p.onclick = e => {
+    if (e.target.closest('.pwrev')) return menuReview();
+    const it = e.target.closest('.pw'); if (!it) return;
+    it.classList.toggle('open');
+    const c = here.find(x => x.id === it.dataset.id);
+    const w = c && reader.querySelector(`.v[data-v="${CSS.escape(c.v)}"] .w.sv`) && [...reader.querySelectorAll(`.v[data-v="${CSS.escape(c.v)}"] .w.sv`)].find(x => toks[c.v][+x.dataset.t][0] === c.s);
+    if (w && it.classList.contains('open')) { w.scrollIntoView({ block: 'center', behavior: 'smooth' }); w.classList.remove('flash'); void w.offsetWidth; w.classList.add('flash'); }
+  };
+}
+function menuReview() { reviewPanel(openPanel, $); }
+
 // ---------- panels ----------
 function openPanel(title, html) { closeSheet(); $('panelTitle').textContent = title; $('panelBody').innerHTML = html; $('panel').hidden = false; $('panel').scrollTop = 0; }
-function closePanel() { $('panel').hidden = true; }
+function closePanel() { $('panel').hidden = true; renderWordsPane(); }
 $('panelBack').onclick = closePanel;
 
 $('refBtn').onclick = () => {
@@ -372,14 +449,15 @@ function about() {
     <div class="lic"><h4>Tagalog and Italian dictionaries</h4><p>Meanings, dictionary forms and word roots from English Wiktionary (https://en.wiktionary.org), via kaikki.org, licensed CC BY-SA 4.0. “Automatic root analysis” entries are computed by this app and may be wrong.</p></div>
     <div class="lic"><h4>Japanese dictionary</h4><p>Meanings from JMdict, © Electronic Dictionary Research and Development Group (EDRDG), used under the CC BY-SA 4.0 licence (https://www.edrdg.org/edrdg/licence.html), via jmdict-simplified. Word boundaries and dictionary forms computed with kuromoji (IPADIC) when the app was built.</p></div>
     <h3>Context notes</h3>
-    <div class="lic"><h4>Easton’s Bible Dictionary</h4><p>M. G. Easton, Illustrated Bible Dictionary (1897). Public Domain. Text from the Christian Classics Ethereal Library (https://www.ccel.org/ccel/easton/ebd2). Notes are matched to each verse by the names in the World English Bible, automatically; a match may occasionally be off.</p></div>`);
+    <div class="lic"><h4>Easton’s Bible Dictionary</h4><p>M. G. Easton, Illustrated Bible Dictionary (1897). Public Domain. Text from the Christian Classics Ethereal Library (https://www.ccel.org/ccel/easton/ebd2). Notes are matched to each verse by the names in the World English Bible, automatically; a match may occasionally be off.</p></div>
+    <div class="lic"><h4>Illustrated context notes</h4><p>Short notes written for this app (not checked by a scholar). Paintings by James Tissot, The Life of Our Saviour Jesus Christ (1886–94), Brooklyn Museum, and engravings by Gustave Doré (1866). Both public domain, via Wikimedia Commons; shown with a sage tint added by this app.</p></div>`);
 }
 
 // ---------- settings, offline, about ----------
 const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
 const itFor = ver => verInfo(ver).language !== 'it' && INDEX.defaults.it && verInfo(INDEX.defaults.it) ? INDEX.defaults.it : null;
-const bookFiles = (ver, b) => [`data/${ver}/${b}.json`, `data/${ver}/${b}.words.json`, `data/${ver}/frequent.json`, ...(itFor(ver) ? [`data/${itFor(ver)}/${b}.json`] : []), ...((verInfo(ver).enriched || []).includes(b) ? [`data/${ver}/${b}.enrich.json`] : []), `data/${refVersion()}/${b}.json`, ...(INDEX.context ? [`data/context/${b}.json`] : [])];
-const bookBytes = (ver, b) => (verInfo(ver).books.find(x => x.id === b) || {}).bytes + (itFor(ver) ? ((verInfo(itFor(ver)).books.find(x => x.id === b) || {}).bytes || 0) : 0) + ((verInfo(refVersion()).books.find(x => x.id === b) || {}).bytes || 0) + ((INDEX.context && INDEX.context.books[b]) || 0);
+const bookFiles = (ver, b) => [`data/${ver}/${b}.json`, `data/${ver}/${b}.words.json`, `data/${ver}/frequent.json`, ...(itFor(ver) ? [`data/${itFor(ver)}/${b}.json`] : []), ...((verInfo(ver).enriched || []).includes(b) ? [`data/${ver}/${b}.enrich.json`] : []), `data/${refVersion()}/${b}.json`, ...(INDEX.context ? [`data/context/${b}.json`] : []), ...(NOTES && NOTES.books[b] ? [`data/notes/${b}.json`, ...NOTES.books[b].files] : [])];
+const bookBytes = (ver, b) => (verInfo(ver).books.find(x => x.id === b) || {}).bytes + (itFor(ver) ? ((verInfo(itFor(ver)).books.find(x => x.id === b) || {}).bytes || 0) : 0) + ((verInfo(refVersion()).books.find(x => x.id === b) || {}).bytes || 0) + ((INDEX.context && INDEX.context.books[b]) || 0) + ((NOTES && NOTES.books[b] && NOTES.books[b].bytes) || 0);
 async function dataCache() { if (!('caches' in window)) throw new Error('no cache'); return caches.open('data-v1'); }
 async function isSaved(ver, b) {
   try { const c = await dataCache(); for (const f of bookFiles(ver, b)) if (!(await c.match(new URL(f, location.href).href))) return false; return true; } catch { return false; }
@@ -521,7 +599,9 @@ async function start() {
   try { INDEX = await getJSON('data/index.json'); }
   catch { reader.innerHTML = '<p class="empty">Couldn’t load the library. Please connect to the internet once.</p>'; return; }
   getJSON('data/tl-affixes.json').then(a => (AFFIX = a)).catch(() => {});
-  Saved.load().catch(() => {});
+  Saved.load().then(() => renderWordsPane()).catch(() => {});
+  getJSON('data/notes/index.json').then(x => { NOTES = x; if (current) afterRender(); }).catch(() => {});
+  WIDE.addEventListener('change', () => { closeCtxPane(); renderWordsPane(); });
   window.addEventListener('hashchange', () => { if (parseHash()) show(); });
   if (!parseHash()) {
     const lang = LS.get('lang', 'tl');
