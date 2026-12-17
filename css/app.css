@@ -357,3 +357,18 @@ button.row.linkrow { width: 100%; text-align: left; color: var(--ink); cursor: p
 .obtn.on { background: var(--sage); color: #fff; }
 .obk:active .obtn { transform: scale(.92); }
 .obst .sub { white-space: nowrap; }
+
+/* ---------- painting, full screen ---------- */
+.nimg img { cursor: zoom-in; }
+.lb { position: fixed; inset: 0; z-index: 100; cursor: zoom-out; background: rgba(24, 30, 22, 0); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0);
+  transition: background .4s var(--ease), backdrop-filter .4s var(--ease), -webkit-backdrop-filter .4s var(--ease); }
+.lb.open { background: rgba(24, 30, 22, .78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.lb img { position: fixed; object-fit: cover; border-radius: 14px; box-shadow: 0 24px 70px rgba(0, 0, 0, .35);
+  transition: left .42s var(--ease), top .42s var(--ease), width .42s var(--ease), height .42s var(--ease), border-radius .42s var(--ease), opacity .3s; }
+.lb.open img { border-radius: 8px; }
+.lbcap { position: fixed; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); text-align: center; padding: 0 20px; color: #eef2ea; opacity: 0; transform: translateY(8px); transition: opacity .3s .15s, transform .3s .15s var(--ease); }
+.lbcap b { display: block; font-size: 15px; font-weight: 650; }
+.lbcap span { display: block; font-size: 11.5px; opacity: .7; margin-top: 2px; line-height: 1.35; }
+.lb.open .lbcap { opacity: 1; transform: none; }
+.lb.closing .lbcap { transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .lb, .lb img, .lbcap { transition-duration: .01s !important; } }

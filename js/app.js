@@ -361,6 +361,38 @@ function noteHTML(n, big) {
   return `<div class="note${big ? ' big' : ''}">${n.img ? `<div class="nimg"${big ? ` style="aspect-ratio:${n.w}/${n.h}"` : ''}><img src="${esc(n.img)}" alt="" loading="lazy" decoding="async" onload="this.classList.add('in')"></div>` : ''}
     <div class="nref">${ref} · Context</div><div class="nt">${esc(n.title)}</div><p class="ntx">${esc(n.text)}</p>${n.credit ? `<div class="ncr">${esc(n.credit)}</div>` : ''}</div>`;
 }
+// Tap a painting: it grows smoothly from where it sits to fill the screen; tap anywhere (or Esc) and it shrinks back.
+function zoomArt(img) {
+  if (document.querySelector('.lb')) return;
+  const note = img.closest('.note'), from = img.getBoundingClientRect();
+  const cap = note ? [note.querySelector('.nt')?.textContent, note.querySelector('.ncr')?.textContent].filter(Boolean) : [];
+  const lb = document.createElement('div'); lb.className = 'lb';
+  lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-label', 'Painting, full screen. Tap to close.');
+  lb.innerHTML = `<img alt="">${cap.length ? `<div class="lbcap"><b>${esc(cap[0])}</b>${cap[1] ? `<span>${esc(cap[1])}</span>` : ''}</div>` : ''}`;
+  const big = lb.querySelector('img'); big.src = img.currentSrc || img.src;
+  const place = r => Object.assign(big.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  const target = () => {
+    const iw = img.naturalWidth || from.width, ih = img.naturalHeight || from.height;
+    const capH = cap.length ? 64 : 0, pad = innerWidth < 600 ? 12 : 40;
+    const s = Math.min((innerWidth - pad * 2) / iw, (innerHeight - pad * 2 - capH) / ih, 1.25);   // never blow the picture up past its sharp size
+    const w = iw * s, h = ih * s;
+    return { left: (innerWidth - w) / 2, top: (innerHeight - capH - h) / 2, width: w, height: h };
+  };
+  place(from); document.body.appendChild(lb); img.style.visibility = 'hidden';
+  requestAnimationFrame(() => requestAnimationFrame(() => { lb.classList.add('open'); place(target()); }));
+  const onResize = () => place(target());
+  const close = () => {
+    if (lb.classList.contains('closing')) return;
+    lb.classList.add('closing'); lb.classList.remove('open');
+    const r = img.isConnected ? img.getBoundingClientRect() : null;
+    if (r && r.bottom > 0 && r.top < innerHeight) place(r); else big.style.opacity = '0';
+    removeEventListener('keydown', onKey); removeEventListener('resize', onResize);
+    setTimeout(() => { lb.remove(); img.style.visibility = ''; }, 420);
+  };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  lb.onclick = close; addEventListener('keydown', onKey); addEventListener('resize', onResize);
+}
+document.addEventListener('click', e => { const i = e.target.closest('.nimg img'); if (i && i.complete && i.naturalWidth) { e.stopPropagation(); zoomArt(i); } }, true);
 async function showNote(v, box) {
   const here = document.title, list = await notesFor(v);
   if (!list.length || document.title !== here || !box.isConnected) return;
