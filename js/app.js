@@ -359,7 +359,7 @@ async function notesFor(v) {
 function noteHTML(n, big) {
   const ref = `${esc(current.book.name)} ${esc(n.ch)}:${n.from}${n.to > n.from ? '–' + n.to : ''}`;
   return `<div class="note${big ? ' big' : ''}">${n.img ? `<div class="nimg"${big ? ` style="aspect-ratio:${n.w}/${n.h}"` : ''}><img src="${esc(n.img)}" alt="" loading="lazy" decoding="async" onload="this.classList.add('in')"></div>` : ''}
-    <div class="nref">${ref} · Context</div><div class="nt">${esc(n.title)}</div><p class="ntx">${esc(n.text)}</p>${n.credit ? `<div class="ncr">${esc(n.credit)}</div>` : ''}</div>`;
+    <div class="nref">${ref} · Context</div><div class="nt">${esc(n.title)}</div><p class="ntx">${esc(n.text)}</p>${n.src && n.src.length ? `<div class="nsrc"><b>Sources</b> ${n.src.map(esc).join(' · ')}</div>` : ''}${n.credit ? `<div class="ncr">${esc(n.credit)}</div>` : ''}</div>`;
 }
 // Tap a painting: it grows smoothly from where it sits to fill the screen; tap anywhere (or Esc) and it shrinks back.
 function zoomArt(img) {
@@ -488,7 +488,7 @@ function about() {
     <div class="lic"><h4>Japanese dictionary</h4><p>Meanings from JMdict, © Electronic Dictionary Research and Development Group (EDRDG), used under the CC BY-SA 4.0 licence (https://www.edrdg.org/edrdg/licence.html), via jmdict-simplified. Word boundaries and dictionary forms computed with kuromoji (IPADIC) when the app was built.</p></div>
     <h3>Context notes</h3>
     <div class="lic"><h4>Easton’s Bible Dictionary</h4><p>M. G. Easton, Illustrated Bible Dictionary (1897). Public Domain. Text from the Christian Classics Ethereal Library (https://www.ccel.org/ccel/easton/ebd2). Notes are matched to each verse by the names in the World English Bible, automatically; a match may occasionally be off.</p></div>
-    <div class="lic"><h4>Illustrated context notes</h4><p>Short notes written for this app (not checked by a scholar). Paintings and drawings by James Tissot: The Life of Our Saviour Jesus Christ (1886–94, Brooklyn Museum) and his Old Testament series (c. 1896–1902); engravings by Gustave Doré (1866). Both public domain, via Wikimedia Commons; shown with a sage tint added by this app.</p></div>`);
+    <div class="lic"><h4>Illustrated context notes</h4><p>Short notes written for this app and fact-checked against the Bible text and the sources listed under each note: Easton’s Bible Dictionary, the Mishnah, Josephus and other ancient writings. They have not been checked by a scholar; debated points are marked as such. Paintings and drawings by James Tissot: The Life of Our Saviour Jesus Christ (1886–94, Brooklyn Museum) and his Old Testament series (c. 1896–1902); engravings by Gustave Doré (1866). Both public domain, via Wikimedia Commons; shown with a sage tint added by this app.</p></div>`);
 }
 
 // ---------- settings, offline, about ----------
