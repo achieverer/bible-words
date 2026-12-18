@@ -411,9 +411,9 @@ async function showNote(v, box) {
 function closeCtxPane() { const p = $('ctxPane'); p.hidden = true; delete p.dataset.v; p.innerHTML = ''; }
 async function afterRender() {
   const d = await loadNotes(state.book);
-  if (d) { const starts = new Set(d.notes.filter(n => n.ch === state.ch).map(n => n.from));
+  if (d) { const starts = new Map(d.notes.filter(n => n.ch === state.ch).map(n => [n.from, !!n.img]));
     const marked = [];
-    reader.querySelectorAll('.vn').forEach(x => { if (starts.has(verseNums(x.dataset.v)[0])) { x.classList.add('hasnote'); x.title = 'Context and painting'; marked.push(x); } });
+    reader.querySelectorAll('.vn').forEach(x => { if (starts.has(verseNums(x.dataset.v)[0])) { x.classList.add('hasnote'); x.title = starts.get(verseNums(x.dataset.v)[0]) ? 'Context and painting' : 'Context'; marked.push(x); } });
     // twinkle each sparkle once, the first time its verse comes into view
     if (marked.length && 'IntersectionObserver' in window) {
       const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('tw'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -15% 0px' });
@@ -488,7 +488,7 @@ function about() {
     <div class="lic"><h4>Japanese dictionary</h4><p>Meanings from JMdict, © Electronic Dictionary Research and Development Group (EDRDG), used under the CC BY-SA 4.0 licence (https://www.edrdg.org/edrdg/licence.html), via jmdict-simplified. Word boundaries and dictionary forms computed with kuromoji (IPADIC) when the app was built.</p></div>
     <h3>Context notes</h3>
     <div class="lic"><h4>Easton’s Bible Dictionary</h4><p>M. G. Easton, Illustrated Bible Dictionary (1897). Public Domain. Text from the Christian Classics Ethereal Library (https://www.ccel.org/ccel/easton/ebd2). Notes are matched to each verse by the names in the World English Bible, automatically; a match may occasionally be off.</p></div>
-    <div class="lic"><h4>Illustrated context notes</h4><p>Short notes written for this app (not checked by a scholar). Paintings by James Tissot, The Life of Our Saviour Jesus Christ (1886–94), Brooklyn Museum, and engravings by Gustave Doré (1866). Both public domain, via Wikimedia Commons; shown with a sage tint added by this app.</p></div>`);
+    <div class="lic"><h4>Illustrated context notes</h4><p>Short notes written for this app (not checked by a scholar). Paintings and drawings by James Tissot: The Life of Our Saviour Jesus Christ (1886–94, Brooklyn Museum) and his Old Testament series (c. 1896–1902); engravings by Gustave Doré (1866). Both public domain, via Wikimedia Commons; shown with a sage tint added by this app.</p></div>`);
 }
 
 // ---------- settings, offline, about ----------
