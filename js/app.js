@@ -1,4 +1,5 @@
-import { renderChapter, expandWords, esc } from './render.js';
+import { renderChapter, renderText, expandWords, esc } from './render.js';
+import { findRefs } from './refs.js';
 import * as Listen from './listen.js';
 import { LS, voiceFor, speak, approxVoice, hasRealVoice, spanishAvailable, Saved, STORAGE_OFF, isDue, reviewPanel, askAI, AI_SITES, backup, restore } from './study.js';
 
@@ -151,6 +152,108 @@ $('langs').onclick = e => {
   go(ver, has ? state.book : verInfo(ver).books[0].id, has ? state.ch : '1');
 };
 
+// ---------- Bible references as links ----------
+// Every reference in a note, dictionary entry or section heading can be tapped: the passage opens in the middle of the
+// screen over a softly glazed page. Nothing underneath moves, so closing it leaves you exactly where you were.
+const refAttr = r => `${r.b}.${r.c}.${r.v}.${r.c2}.${r.v2}`;
+function linkRefs(text, here) {
+  let html = '', p = 0;
+  for (const r of findRefs(text, here)) {
+    html += esc(text.slice(p, r.s)) + `<button class="rf" data-r="${refAttr(r)}">${esc(text.slice(r.s, r.e))}</button>`;
+    p = r.e;
+  }
+  return html + esc(text.slice(p));
+}
+// a source line: Bible passages, or an entry in Easton's Bible Dictionary (which is in the app too)
+const linkSource = s => { const m = s.match(/^(Easton’s Bible Dictionary: “)(.+)(”)$/); return m ? `${esc(m[1])}<button class="rf" data-e="${esc(m[2])}">${esc(m[2])}</button>${esc(m[3])}` : linkRefs(s); };
+// parallel passages in the Tagalog headings: wrapped after the page is drawn, the words stay as published
+function linkHeadings() {
+  reader.querySelectorAll('.hd').forEach(h => { if (/\d:\d/.test(h.textContent) && !h.querySelector('.rf')) h.innerHTML = linkRefs(h.textContent); });
+}
+
+const layers = [];                                                  // open pop-ups, newest last
+function openCard(label, back) {
+  const g = document.createElement('div'); g.className = 'glz';
+  g.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${esc(label)}" tabindex="-1"><button class="close" aria-label="Close">✕</button><div class="cbody"><p class="none">Loading…</p></div></div>`;
+  const card = g.querySelector('.card'), scroller = g.querySelector('.cbody');
+  const close = () => {
+    if (!layers.includes(layer)) return;
+    layers.splice(layers.indexOf(layer), 1); g.classList.remove('open');
+    if (back && back.isConnected) back.focus({ preventScroll: true });
+    setTimeout(() => g.remove(), 320);
+  };
+  const layer = { g, close };
+  // tap anywhere to go back; links inside still work, and selecting text doesn't close it
+  g.addEventListener('click', e => { if (e.target.closest('.rf')) return; if (!e.target.closest('.close') && card.contains(e.target) && String(getSelection())) return; close(); });
+  // the page behind must not scroll away
+  const hold = e => { if (!scroller.contains(e.target) || scroller.scrollHeight <= scroller.clientHeight) e.preventDefault(); };
+  g.addEventListener('wheel', hold, { passive: false }); g.addEventListener('touchmove', hold, { passive: false });
+  document.body.appendChild(g); layers.push(layer);
+  requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('open')));
+  card.focus({ preventScroll: true });
+  return scroller;
+}
+addEventListener('keydown', e => {
+  if (!layers.length) return;
+  if (e.key === 'Escape') { e.stopImmediatePropagation(); layers[layers.length - 1].close(); }
+  else if (e.key === 'Tab') {                                       // keep the keyboard inside the pop-up
+    const f = [...layers[layers.length - 1].g.querySelectorAll('button')], i = f.indexOf(document.activeElement);
+    e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+  }
+}, true);
+
+const MAX_VERSES = 200;
+async function openPassage(code, back) {
+  const [b, ...n] = code.split('.'), [c, v, c2, v2] = n.map(Number);
+  const box = openCard('Bible passage', back);
+  const get = id => id ? loadBook(id, b).catch(() => null) : Promise.resolve(null);
+  const lang = verInfo(state.ver).language;
+  const second = lang !== 'it' && LS.get('vxLang', 'it') === 'it' && INDEX.defaults.it ? INDEX.defaults.it : refVersion();   // same choice as a verse tap
+  const [main, sub, en] = await Promise.all([get(state.ver), get(second), get(refVersion())]);
+  const spine = en || main || sub;
+  if (!spine) { box.innerHTML = '<p class="none">This book isn’t saved for offline use yet. Open it once while online, or save it in Settings → Choose books.</p>'; return; }
+  const num = x => verseNums(x.v), rows = [];
+  let cut = false;
+  // walk the English numbering (which the references use); a version that numbers a verse differently is simply left out there
+  for (let ch = c; ch <= c2 && !cut; ch++) {
+    const S = spine.chapters[ch]; if (!S) continue;
+    const M = main && main.chapters[ch];
+    const lo = v && ch === c ? v : 1, hi = v && ch === c2 ? v2 : Infinity, seen = new Set();
+    // (Romans ends two verses earlier in the English edition: also take verses only the reading version has)
+    const extra = M ? M.verses.filter(y => num(y)[0] > num(S.verses[S.verses.length - 1])[1]) : [];
+    for (const x of [...S.verses, ...extra]) {
+      const [a, z] = num(x); if (z < lo || a > hi || seen.has(a)) continue;
+      if (rows.length >= MAX_VERSES) { cut = true; break; }
+      const m = M && M.verses.find(y => { const [p, q] = num(y); return p <= a && q >= a; });
+      const label = m ? m.v : x.v;
+      if (m) { const [p, q] = num(m); for (let k = p; k <= q; k++) seen.add(k); }
+      rows.push({ ch, label, m, t: enFor(sub, String(ch), label), first: !rows.length || rows[rows.length - 1].ch !== ch });
+    }
+  }
+  const name = (main || spine).name;
+  const range = v ? (c === c2 ? `${c}:${v}${v2 > v ? '–' + v2 : ''}` : `${c}:${v}–${c2}:${v2}`) : (c === c2 ? c : `${c}–${c2}`);
+  box.closest('.card').setAttribute('aria-label', `${name} ${range}`);
+  if (!rows.length) { box.innerHTML = `<div class="cref">${esc(name)} ${range}</div><p class="none">There is no such verse, so this is probably a misprint in the old dictionary.</p>`; return; }
+  const L2 = verInfo(second).language;
+  box.innerHTML = `<div class="cref">${esc(name)} ${range}</div>` + rows.map(r =>
+    `${r.first && c2 > c ? `<div class="cch">${esc(name)} ${r.ch}</div>` : ''}<div class="cv">${r.m ? `<p class="cm" lang="${lang}"><b class="cn">${esc(r.label)}</b>${renderText(r.m)}</p>` : ''}${
+      r.t ? `<p class="ct" lang="${L2}">${r.m ? '' : `<b class="cn">${esc(r.label)}</b>`}${esc(r.t)}</p>` : r.m ? '' : `<p class="none"><b class="cn">${esc(r.label)}</b>Not available offline yet, or numbered differently here.</p>`}</div>`).join('')
+    + (cut ? '<p class="none">The passage goes on; this is the beginning.</p>' : '')
+    + `<div class="cft">${[main && state.ver, sub && second].filter(Boolean).map(id => esc(verInfo(id).shortName)).join(' · ')}</div>`;
+}
+async function openEaston(name, back) {
+  const box = openCard(name, back), shard = await loadEaston(/^[A-Za-z]/.test(name) ? name[0].toUpperCase() : '_');
+  const hits = shard ? Object.values(shard).filter(x => x[0].toLowerCase() === name.toLowerCase()) : [];
+  box.innerHTML = `<div class="cref">${esc(name)}</div>` + (hits.length ? hits.map(([, t], i) => `${hits.length > 1 ? `<h4 class="ctxh">${i + 1}.</h4>` : ''}${eastonHTML(t)}`).join('') : '<p class="none">This entry isn’t available offline yet.</p>')
+    + '<div class="cft">Easton’s Bible Dictionary (1897)</div>';
+}
+const eastonHTML = t => t.split('\n\n').map(p => `<p class="etext">${linkRefs(p)}</p>`).join('');
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.rf'); if (!b) return;
+  e.preventDefault(); e.stopImmediatePropagation();                 // nothing underneath closes or reacts
+  if (b.dataset.e) openEaston(b.dataset.e, b); else openPassage(b.dataset.r, b);
+}, true);
+
 // ---------- taps ----------
 reader.addEventListener('click', e => {
   const vn = e.target.closest('.vn');
@@ -167,7 +270,7 @@ $('sheetClose').onclick = closeSheet;
 // then an opened verse with its context panel. Runs in the capture phase, before a tapped button redraws the page.
 document.addEventListener('click', e => {
   const t = e.target;
-  if (!t.closest || t.closest('.lb, .toast')) return;              // the full-screen painting closes itself
+  if (!t.closest || t.closest('.lb, .glz, .toast')) return;        // the painting and the passage pop-up close themselves
   const panel = $('panel');
   if (!panel.hidden) {                                             // Settings, Books…: the empty margins on a wide screen
     const r = $('panelBody').getBoundingClientRect();
@@ -356,7 +459,7 @@ async function showContext(v, box) {
     const shard = await loadEaston(L);
     const entries = shard ? ids.filter(id => c.n[id] === name && shard[id]).map(id => shard[id][1]) : [];
     openSheet(`<div class="vref">Context</div><div class="wd">${esc(name)}</div>`
-      + (entries.length ? entries.map((t, i) => `${entries.length > 1 ? `<h4 class="ctxh">${i + 1}.</h4>` : ''}${t.split('\n\n').map(p => `<p class="etext">${esc(p)}</p>`).join('')}`).join('')
+      + (entries.length ? entries.map((t, i) => `${entries.length > 1 ? `<h4 class="ctxh">${i + 1}.</h4>` : ''}${eastonHTML(t)}`).join('')
         : '<p class="none">This note isn’t available offline yet.</p>')
       + '<span class="tag">Easton’s Bible Dictionary (1897)</span>');
   };
@@ -376,7 +479,7 @@ async function notesFor(v) {
 function noteHTML(n, big) {
   const ref = `${esc(current.book.name)} ${esc(n.ch)}:${n.from}${n.to > n.from ? '–' + n.to : ''}`;
   return `<div class="note${big ? ' big' : ''}">${n.img ? `<div class="nimg"${big ? ` style="aspect-ratio:${n.w}/${n.h}"` : ''}><img src="${esc(n.img)}" alt="" loading="lazy" decoding="async" onload="this.classList.add('in')"></div>` : ''}
-    <div class="nref">${ref} · Context</div><div class="nt">${esc(n.title)}</div><p class="ntx">${esc(n.text)}</p>${n.src && n.src.length ? `<div class="nsrc"><b>Sources</b> ${n.src.map(esc).join(' · ')}</div>` : ''}${n.credit ? `<div class="ncr">${esc(n.credit)}</div>` : ''}</div>`;
+    <div class="nref">${ref} · Context</div><div class="nt">${esc(n.title)}</div><p class="ntx">${linkRefs(n.text, { b: state.book, c: +n.ch })}</p>${n.src && n.src.length ? `<div class="nsrc"><b>Sources</b> ${n.src.map(linkSource).join(' · ')}</div>` : ''}${n.credit ? `<div class="ncr">${esc(n.credit)}</div>` : ''}</div>`;
 }
 // Tap a painting: it grows smoothly from where it sits to fill the screen; tap anywhere (or Esc) and it shrinks back.
 function zoomArt(img) {
@@ -427,6 +530,7 @@ async function showNote(v, box) {
 }
 function closeCtxPane() { const p = $('ctxPane'); p.hidden = true; delete p.dataset.v; p.innerHTML = ''; }
 async function afterRender() {
+  linkHeadings();
   const d = await loadNotes(state.book);
   if (d) { const starts = new Map(d.notes.filter(n => n.ch === state.ch).map(n => [n.from, !!n.img]));
     const marked = [];

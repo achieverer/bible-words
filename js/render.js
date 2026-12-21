@@ -35,6 +35,9 @@ function slice(verse, s, e) {
   return html + esc(verse.t.slice(pos, e));
 }
 
+// one whole verse, unchanged, with furigana where the source has it (used by the passage pop-up)
+export const renderText = verse => slice(verse, 0, verse.t.length);
+
 export function renderChapter(chapter, words, opts = {}) {
   const out = [];
   let open = false;
