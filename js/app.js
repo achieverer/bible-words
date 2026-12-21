@@ -163,6 +163,23 @@ function clearMarks() { document.querySelectorAll('.w.on, .v.on').forEach(el => 
 function openSheet(html) { sheetBody.innerHTML = html; sheet.hidden = false; sheet.scrollTop = 0; }
 function closeSheet() { sheet.hidden = true; clearMarks(); }
 $('sheetClose').onclick = closeSheet;
+// Tap anywhere outside an open window to close it (the ✕ still works). One layer per tap: the word panel first,
+// then an opened verse with its context panel. Runs in the capture phase, before a tapped button redraws the page.
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (!t.closest || t.closest('.lb, .toast')) return;              // the full-screen painting closes itself
+  const panel = $('panel');
+  if (!panel.hidden) {                                             // Settings, Books…: the empty margins on a wide screen
+    const r = $('panelBody').getBoundingClientRect();
+    if (t === panel && (e.clientX < r.left || e.clientX > r.right)) closePanel();
+    return;
+  }
+  if (t.closest('.w, .vn')) return;                                // another word or verse number: its own tap handles it
+  if (!sheet.hidden) { if (!sheet.contains(t)) closeSheet(); return; }
+  if (t.closest('.vx, .side, .chapnav, button')) return;           // inside the verse window, or using a control
+  if (String(getSelection())) return;                              // selecting text, not tapping
+  reader.querySelectorAll('.vx').forEach(b => closeVerse(b.dataset.v));
+}, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); closePanel(); } });
 
 // make sure the tapped word/verse isn't hidden under the sheet
