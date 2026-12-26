@@ -174,8 +174,8 @@ function linkHeadings() {
 const layers = [];                                                  // open pop-ups, newest last
 function openCard(label, back) {
   const g = document.createElement('div'); g.className = 'glz';
-  g.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${esc(label)}" tabindex="-1"><button class="close" aria-label="Close">✕</button><div class="cbody"><p class="none">Loading…</p></div></div>`;
-  const card = g.querySelector('.card'), scroller = g.querySelector('.cbody');
+  g.innerHTML = `<div class="pcard" role="dialog" aria-modal="true" aria-label="${esc(label)}" tabindex="-1"><button class="close" aria-label="Close">✕</button><div class="pbody"><p class="none">Loading…</p></div></div>`;
+  const card = g.querySelector('.pcard'), scroller = g.querySelector('.pbody');
   const close = () => {
     if (!layers.includes(layer)) return;
     layers.splice(layers.indexOf(layer), 1); g.classList.remove('open');
@@ -232,20 +232,20 @@ async function openPassage(code, back) {
   }
   const name = (main || spine).name;
   const range = v ? (c === c2 ? `${c}:${v}${v2 > v ? '–' + v2 : ''}` : `${c}:${v}–${c2}:${v2}`) : (c === c2 ? c : `${c}–${c2}`);
-  box.closest('.card').setAttribute('aria-label', `${name} ${range}`);
-  if (!rows.length) { box.innerHTML = `<div class="cref">${esc(name)} ${range}</div><p class="none">There is no such verse, so this is probably a misprint in the old dictionary.</p>`; return; }
+  box.closest('.pcard').setAttribute('aria-label', `${name} ${range}`);
+  if (!rows.length) { box.innerHTML = `<div class="pref">${esc(name)} ${range}</div><p class="none">There is no such verse, so this is probably a misprint in the old dictionary.</p>`; return; }
   const L2 = verInfo(second).language;
-  box.innerHTML = `<div class="cref">${esc(name)} ${range}</div>` + rows.map(r =>
-    `${r.first && c2 > c ? `<div class="cch">${esc(name)} ${r.ch}</div>` : ''}<div class="cv">${r.m ? `<p class="cm" lang="${lang}"><b class="cn">${esc(r.label)}</b>${renderText(r.m)}</p>` : ''}${
-      r.t ? `<p class="ct" lang="${L2}">${r.m ? '' : `<b class="cn">${esc(r.label)}</b>`}${esc(r.t)}</p>` : r.m ? '' : `<p class="none"><b class="cn">${esc(r.label)}</b>Not available offline yet, or numbered differently here.</p>`}</div>`).join('')
+  box.innerHTML = `<div class="pref">${esc(name)} ${range}</div>` + rows.map(r =>
+    `${r.first && c2 > c ? `<div class="pch">${esc(name)} ${r.ch}</div>` : ''}<div class="pv">${r.m ? `<p class="pm" lang="${lang}"><b class="pn">${esc(r.label)}</b>${renderText(r.m)}</p>` : ''}${
+      r.t ? `<p class="pt" lang="${L2}">${r.m ? '' : `<b class="pn">${esc(r.label)}</b>`}${esc(r.t)}</p>` : r.m ? '' : `<p class="none"><b class="pn">${esc(r.label)}</b>Not available offline yet, or numbered differently here.</p>`}</div>`).join('')
     + (cut ? '<p class="none">The passage goes on; this is the beginning.</p>' : '')
-    + `<div class="cft">${[main && state.ver, sub && second].filter(Boolean).map(id => esc(verInfo(id).shortName)).join(' · ')}</div>`;
+    + `<div class="pft">${[main && state.ver, sub && second].filter(Boolean).map(id => esc(verInfo(id).shortName)).join(' · ')}</div>`;
 }
 async function openEaston(name, back) {
   const box = openCard(name, back), shard = await loadEaston(/^[A-Za-z]/.test(name) ? name[0].toUpperCase() : '_');
   const hits = shard ? Object.values(shard).filter(x => x[0].toLowerCase() === name.toLowerCase()) : [];
-  box.innerHTML = `<div class="cref">${esc(name)}</div>` + (hits.length ? hits.map(([, t], i) => `${hits.length > 1 ? `<h4 class="ctxh">${i + 1}.</h4>` : ''}${eastonHTML(t)}`).join('') : '<p class="none">This entry isn’t available offline yet.</p>')
-    + '<div class="cft">Easton’s Bible Dictionary (1897)</div>';
+  box.innerHTML = `<div class="pref">${esc(name)}</div>` + (hits.length ? hits.map(([, t], i) => `${hits.length > 1 ? `<h4 class="ctxh">${i + 1}.</h4>` : ''}${eastonHTML(t)}`).join('') : '<p class="none">This entry isn’t available offline yet.</p>')
+    + '<div class="pft">Easton’s Bible Dictionary (1897)</div>';
 }
 const eastonHTML = t => t.split('\n\n').map(p => `<p class="etext">${linkRefs(p)}</p>`).join('');
 document.addEventListener('click', e => {
