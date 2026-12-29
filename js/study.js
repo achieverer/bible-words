@@ -99,7 +99,66 @@ export const STORAGE_OFF = 'Saving words isn’t available here (storage is turn
 const DAY = 864e5;
 export const isDue = c => c.box <= 1 || !c.seen || Date.now() - c.seen >= (c.box === 2 ? DAY : 4 * DAY);
 
-export async function reviewPanel(openPanel, $) {
+// ---------- swipe a saved word left to delete it ----------
+// Rows look like <div class="sw" data-id><button class="swd">Delete</button><div class="swc">…</div></div>.
+// Swipe left (finger, mouse drag or trackpad) to show the red Delete; swipe all the way to delete at once.
+const OPEN = 92;
+let openRow = null;
+const shut = row => { if (!row) return; row.querySelector('.swc').style.transform = ''; row.classList.remove('open'); if (openRow === row) openRow = null; };
+document.addEventListener('pointerdown', e => { if (openRow && !openRow.contains(e.target)) shut(openRow); }, true);
+export function swipeRows(box, onDelete) {
+  let st = null;
+  const go = (row, x, anim) => { const c = row.querySelector('.swc'); c.style.transition = anim ? '' : 'none'; c.style.transform = x ? `translateX(${x}px)` : ''; };
+  const remove = row => {
+    if (row.classList.contains('gone')) return;
+    row.classList.add('gone'); row.style.height = row.offsetHeight + 'px'; void row.offsetHeight; row.style.height = '0px';
+    if (openRow === row) openRow = null;
+    setTimeout(() => { row.remove(); onDelete(row.dataset.id); }, 260);
+  };
+  box.addEventListener('pointerdown', e => {
+    const row = e.target.closest('.sw'); if (!row || e.target.closest('.swd') || (e.pointerType === 'mouse' && e.button)) return;
+    st = { row, x: e.clientX, y: e.clientY, base: row.classList.contains('open') ? -OPEN : 0, dx: 0, h: null, id: e.pointerId };
+  });
+  box.addEventListener('pointermove', e => {
+    if (!st || e.pointerId !== st.id) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (st.h === null) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; st.h = Math.abs(dx) > Math.abs(dy); if (!st.h) { st = null; return; }
+      if (openRow && openRow !== st.row) shut(openRow); try { st.row.setPointerCapture(e.pointerId); } catch {} }
+    st.dx = dx; go(st.row, Math.min(0, st.base + dx), false);
+  });
+  const end = e => {
+    if (!st || e.pointerId !== st.id) return;
+    const { row, h, base, dx } = st; st = null; if (!h) return;
+    const x = Math.min(0, base + dx), w = row.offsetWidth;
+    row.dataset.dragged = '1'; setTimeout(() => delete row.dataset.dragged, 0);
+    if (x < -w * 0.6) { go(row, -w, true); remove(row); }
+    else if (x < -OPEN / 2) { go(row, -OPEN, true); row.classList.add('open'); openRow = row; }
+    else { go(row, 0, true); row.classList.remove('open'); if (openRow === row) openRow = null; }
+  };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  // a two-finger sideways swipe on a Mac trackpad
+  let wheelT = 0;
+  box.addEventListener('wheel', e => {
+    const row = e.target.closest('.sw'); if (!row || Math.abs(e.deltaX) < Math.abs(e.deltaY) || Math.abs(e.deltaX) < 4) return;
+    e.preventDefault(); const now = Date.now(); if (now - wheelT < 400) return; wheelT = now;
+    if (e.deltaX > 0) { if (openRow && openRow !== row) shut(openRow); go(row, -OPEN, true); row.classList.add('open'); openRow = row; } else shut(row);
+  }, { passive: false });
+  box.addEventListener('click', e => {
+    const row = e.target.closest('.sw'); if (!row) return;
+    if (row.dataset.dragged) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+    if (e.target.closest('.swd')) { e.stopImmediatePropagation(); remove(row); return; }
+    if (row.classList.contains('open')) { e.stopImmediatePropagation(); shut(row); }
+  }, true);
+}
+// delete a saved word, with a few seconds to undo it
+export async function forget(c, toast, redraw) {
+  await Saved.del(c.id).catch(() => {});
+  toast(`Removed “${c.word}”`, 5000, ['Undo', async () => { await Saved.put(c).catch(() => {}); redraw(); }]);
+  redraw();
+}
+export const swRow = (id, inner, cls) => `<div class="sw" data-id="${esc(id)}"><button class="swd" tabindex="-1" aria-hidden="true">Delete</button><div class="swc ${cls}">${inner}</div></div>`;
+
+export async function reviewPanel(openPanel, $, toast) {
   let all;
   try { all = await Saved.all(); } catch { openPanel('Review', `<p class="none">${STORAGE_OFF}</p>`); return; }
   const queue = all.filter(isDue).sort((a, b) => a.box - b.box || (a.seen || 0) - (b.seen || 0));
@@ -111,15 +170,14 @@ export async function reviewPanel(openPanel, $) {
     <div id="savedList">${all.length ? '' : '<p class="small">Tap ☆ Save on any word while reading.</p>'}</div>`);
   const list = $('savedList');
   const renderList = items => {
-    if (!items.length) return;
-    list.innerHTML = items.sort((a, b) => b.added - a.added).map(c => `<div class="row"><span class="grow"><b class="${c.lang}">${esc(c.word)}</b> — ${esc(c.meaning)}<span class="sub">${esc(c.refName)} · box ${c.box}</span></span><button class="icon rm" data-id="${esc(c.id)}" aria-label="Remove ${esc(c.word)}">✕</button></div>`).join('');
+    list.innerHTML = items.length ? items.sort((a, b) => b.added - a.added).map(c => swRow(c.id, `<span class="grow"><b class="${c.lang}">${esc(c.word)}</b> — ${esc(c.meaning)}<span class="sub">${esc(c.refName)} · box ${c.box}</span></span><button class="icon rm" data-id="${esc(c.id)}" aria-label="Remove ${esc(c.word)}">✕</button>`, 'row')).join('') : '<p class="small">Tap ☆ Save on any word while reading.</p>';
   };
   renderList(all.slice());
-  list.onclick = async e => {
-    const b = e.target.closest('.rm'); if (!b) return;
-    await Saved.del(b.dataset.id).catch(() => {});
-    b.closest('.row').remove();
-  };
+  const byId = new Map(all.map(c => [c.id, c]));
+  const redraw = async () => { const now = await Saved.all().catch(() => []); now.forEach(c => byId.set(c.id, c)); renderList(now); };
+  const drop = id => { const c = byId.get(id); if (c) forget(c, toast, redraw); };
+  swipeRows(list, drop);
+  list.onclick = e => { const b = e.target.closest('.rm'); if (b) drop(b.dataset.id); };
   let i = 0;
   const card = $('card');
   const next = () => {
@@ -144,7 +202,7 @@ export async function reviewPanel(openPanel, $) {
       const g = e.target.closest('[data-g]'); if (!g) return;
       c.box = g.dataset.g === 'again' ? 1 : g.dataset.g === 'easy' ? 3 : Math.min(3, c.box + 1);
       c.seen = Date.now();
-      await Saved.put(c).catch(() => {});
+      if (Saved.ids.has(c.id)) await Saved.put(c).catch(() => {});   // unless it was deleted meanwhile
       i++; next();
     };
   };

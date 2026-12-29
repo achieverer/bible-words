@@ -1,7 +1,7 @@
 import { renderChapter, renderText, expandWords, esc } from './render.js';
 import { findRefs } from './refs.js';
 import * as Listen from './listen.js';
-import { LS, voiceFor, speak, approxVoice, hasRealVoice, spanishAvailable, Saved, STORAGE_OFF, isDue, reviewPanel, askAI, AI_SITES, backup, restore } from './study.js';
+import { LS, voiceFor, speak, approxVoice, hasRealVoice, spanishAvailable, Saved, STORAGE_OFF, isDue, reviewPanel, swipeRows, forget, swRow, askAI, AI_SITES, backup, restore } from './study.js';
 
 const $ = id => document.getElementById(id);
 const reader = $('reader'), sheet = $('sheet'), sheetBody = $('sheetBody');
@@ -559,23 +559,25 @@ async function renderWordsPane() {
   const dots = b => `<span class="dots" title="Review box ${b} of 3">${[1, 2, 3].map(i => `<i class="${i <= b ? 'f' : ''}"></i>`).join('')}</span>`;
   const snip = c => { const t = c.verse || '', s = Math.max(0, c.s - 45), e = Math.min(t.length, c.e + 45);
     return (s ? '…' : '') + esc(t.slice(s, c.s)) + '<b>' + esc(t.slice(c.s, c.e)) + '</b>' + esc(t.slice(c.e, e)) + (e < t.length ? '…' : ''); };
-  const item = c => `<div class="pw" data-id="${esc(c.id)}"><div class="pwh"><span><b class="${esc(c.lang)}">${esc(c.word)}</b>${c.r && c.r !== c.word ? ` <span class="rd">${esc(c.r)}</span>` : ''}</span>${dots(c.box)}</div>
-    <div class="pwm">${esc(c.meaning)}</div><div class="pwd">${c.hw && c.hw.toLowerCase() !== c.word.toLowerCase() ? `<div>Form: <b>${esc(c.hw)}</b></div>` : ''}<div class="pws ${esc(c.lang)}">${snip(c)}</div><div class="pwr">${esc(c.refName)}</div></div></div>`;
+  const item = c => swRow(c.id, `<div class="pwh"><span><b class="${esc(c.lang)}">${esc(c.word)}</b>${c.r && c.r !== c.word ? ` <span class="rd">${esc(c.r)}</span>` : ''}</span>${dots(c.box)}</div>
+    <div class="pwm">${esc(c.meaning)}</div><div class="pwd">${c.hw && c.hw.toLowerCase() !== c.word.toLowerCase() ? `<div>Form: <b>${esc(c.hw)}</b></div>` : ''}<div class="pws ${esc(c.lang)}">${snip(c)}</div><div class="pwr">${esc(c.refName)}</div></div>`, 'pw');
   p.innerHTML = `<div class="pwt"><span>Your words</span><span class="sub">${here.length} here · ${all.length} saved</span></div>
     ${here.length ? `<div class="pwg">In this chapter</div>${here.map(item).join('')}` : '<p class="pwe">Tap a word, then ☆ Save. Words you save in this chapter collect here.</p>'}
     ${rest.length ? `<div class="pwg">Recently saved</div>${rest.map(item).join('')}` : ''}
     ${all.length ? `<button class="pwrev">${due ? `Review ${due} due` : 'Review'} ›</button>` : ''}`;
   p.hidden = false;
+  if (!p.dataset.sw) { p.dataset.sw = 1; swipeRows(p, id => { const c = all.find(x => x.id === id) || p._all.find(x => x.id === id); if (c) forget(c, toast, renderWordsPane); }); }
+  p._all = all;
   p.onclick = e => {
     if (e.target.closest('.pwrev')) return menuReview();
-    const it = e.target.closest('.pw'); if (!it) return;
+    const it = e.target.closest('.pw'); if (!it) return; it.dataset.id = it.closest('.sw').dataset.id;
     it.classList.toggle('open');
     const c = here.find(x => x.id === it.dataset.id);
     const w = c && reader.querySelector(`.v[data-v="${CSS.escape(c.v)}"] .w.sv`) && [...reader.querySelectorAll(`.v[data-v="${CSS.escape(c.v)}"] .w.sv`)].find(x => toks[c.v][+x.dataset.t][0] === c.s);
     if (w && it.classList.contains('open')) { w.scrollIntoView({ block: 'center', behavior: 'smooth' }); w.classList.remove('flash'); void w.offsetWidth; w.classList.add('flash'); }
   };
 }
-function menuReview() { reviewPanel(openPanel, $); }
+function menuReview() { reviewPanel(openPanel, $, toast); }
 
 // ---------- panels ----------
 function openPanel(title, html) { closeSheet(); $('panelTitle').textContent = title; $('panelBody').innerHTML = html; $('panel').hidden = false; $('panel').scrollTop = 0; }
@@ -715,7 +717,7 @@ async function menu() {
     <button class="linkbtn" id="aboutLink">About these texts and dictionaries ›</button>
     <p class="small" id="appVer"></p>`);
   if ('caches' in window) caches.keys().then(k => { const v = k.find(n => n.startsWith('shell-')); if (v && $('appVer')) $('appVer').textContent = 'App version ' + v.slice(6); }).catch(() => {});
-  $('revBtn').onclick = () => reviewPanel(openPanel, $);
+  $('revBtn').onclick = () => reviewPanel(openPanel, $, toast);
   $('fqSw').onclick = e => { settings.freq = !settings.freq; LS.set('freq', settings.freq); e.currentTarget.setAttribute('aria-checked', settings.freq); document.body.classList.toggle('nofq', !settings.freq); };
   $('vxSeg').onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; LS.set('vxLang', b.dataset.x); $('vxSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); reader.querySelectorAll('.vx').forEach(x => closeVerse(x.dataset.v)); };
   $('aiSeg').onclick = e => { const b = e.target.closest('[data-ai]'); if (!b) return; LS.set('ai', b.dataset.ai); $('aiSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
@@ -763,7 +765,8 @@ function storageMsg(err) {
 $('menuBtn').onclick = menu;
 
 let toastTimer;
-function toast(msg, ms = 2200) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), ms); }
+function toast(msg, ms = 2200, action) { const t = $('toast'); t.textContent = msg; t.hidden = false;
+  if (action) { const b = document.createElement('button'); b.className = 'tact'; b.textContent = action[0]; b.onclick = () => { t.hidden = true; action[1](); }; t.append(b); } clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), ms); }
 
 // On the very first visit, the library list and the chapter load before the offline
 // helper (sw.js) is running, so it never saw them. Save them now, so the chapter you
